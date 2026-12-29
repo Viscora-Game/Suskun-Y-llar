@@ -365,8 +365,8 @@ const QUESTS = [
 // Bilgiler: karşılaşınca açılır
 const CODEX = {
   suskun: { g: 'Yaratıklar', n: 'Suskun', t: 'Gözleri yok. Sesle avlanır. Göğsündeki yarıktan, aldığı insanların sesiyle konuşur. Gizlenerek yaklaş, şişe atıp dikkatini dağıt.\n\nGrup büyüdükçe daha uzun dayanır. 24 ila 38 can, pençe 6-9 hasar.' },
-  cigirtkan: { g: 'Yaratıklar', n: 'Çığırtkan', t: 'Küçük ve hızlı. Üç kare içindeki herkesi sağır eden bir çığlık atar: 3 AP kaybedersin. Önce onu sustur.\n\n16 ila 26 can, pençe 3-6 hasar.' },
-  koro: { g: 'Yaratıklar', n: 'Koro', t: 'Onlarca Suskun\'un iç içe geçmiş gövdesi. Yavaş ama kolları uzun ve çığlığı beş kareye ulaşır. İstasyonun uğultusu onu uyutuyor.\n\n78 ila 125 can, 8-13 hasar.' },
+  cigirtkan: { g: 'Yaratıklar', n: 'Çığırtkan', t: 'Küçük ve hızlı. Üç metre içindeki herkesi sağır eden bir çığlık atar: 3 AP kaybedersin. Önce onu sustur.\n\n16 ila 26 can, pençe 3-6 hasar.' },
+  koro: { g: 'Yaratıklar', n: 'Koro', t: 'Onlarca Suskun\'un iç içe geçmiş gövdesi. Yavaş ama kolları uzun ve çığlığı beş metreye ulaşır. İstasyonun uğultusu onu uyutuyor.\n\n78 ila 125 can, 8-13 hasar.' },
   yanki: { g: 'Yaratıklar', n: 'Yankı', t: 'Kulenin, bakanın kendi suretini verdiği Suskun. Yüzü senin yüzün, sesi senin sesin. Eksik olan tek şey, bir şeyi ilk kez söyleyebilmek.' },
   jon: { g: 'Yaratıklar', n: 'Jon', t: 'Mira\'nın arkadaşıydı. Tek cümlesi kaldı: "Mira, koş."' },
   yagmaci: { g: 'Yaratıklar', n: 'Voss\'un adamları', t: 'İnsan. Siper alır, ateş eder, korkar. Suskunlardan farkı, ne yaptığını bilmesi. Güveni düşük yoldaşların onların tarafına geçebilir.' },

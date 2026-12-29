@@ -138,3 +138,38 @@ function kokGun() {
   while (n < KOK_AKTIF && L.length) { S.kok[L.splice(rnd(0, L.length - 1), 1)[0]] = -1; n++; }
   if (G.map) KOKLER.forEach(([x, y], i) => { const m = G.map, o = m.o[y][x], k = S.kok[i], t = k === -1 ? 'kok' : k > 0 ? 'kokolu' : null; if ((o ? o.t : null) !== t && (!o || o.t === 'kok' || o.t === 'kokolu')) m.o[y][x] = t ? { t, x, y, ...(k === -1 ? { name: 'Uğultu Kökü', kok: i } : {}) } : null; });
 }
+
+// ---------- ARANACAK EŞYA ----------
+// Elle konan sandıklara ek olarak odaları döşer, araçları ve mobilyayı aranabilir yapar, yollara eşya bırakır.
+// Yerler kare numarasından türediği için her açılışta aynıdır.
+const TEMA = { asagidere: 'ev', orsa: 'ev', otobus: 'canta', ciftlik: 'ev', kulube: 'orman', kontrol: 'asker', sazlik: 'canta', kule: 'sanayi', pompa: 'sanayi', gol: 'orman', maden: 'sanayi', kereste: 'orman', sanayi: 'sanayi', araclar: 'arac', taskoy: 'ev', hastane: 'hastane', kisla: 'asker', tapinak: 'ev', gozlem: 'sanayi' };
+const ARA = { car: ['Araba bagajı', 'arac', 2], kamyonet: ['Kamyonet kasası', 'arac', 2], jip: ['Jip', 'asker', 2], kamyon: ['Kamyon kasası', 'sanayi', 3], bus: ['Otobüs', 'canta', 3], karavan: ['Karavan', 'ev', 3], traktor: ['Traktör', 'arac', 1], konteyner: ['Konteyner', 'sanayi', 3], vagon: ['Vagon', 'sanayi', 3], cart: ['El arabası', 0, 1], crate: ['Sandık', 0, 2], barrel: ['Varil', 'arac', 1], shelf: ['Raf', 0, 2], locker: ['Dolap', 0, 2], fridge: ['Buzdolabı', 'mutfak', 2], stove: ['Ocak', 'mutfak', 1], table: ['Masa', 0, 1], bed: ['Yatak altı', 'canta', 1], sofa: ['Koltuk arası', 'canta', 1], books: ['Kitaplık', 0, 1], tent: ['Çadır', 'canta', 2], rubble: ['Moloz', 'arac', 1], bones: ['Kalıntılar', 'canta', 1], canta: ['Sırt çantası', 'canta', 2], valiz: ['Valiz', 'ev', 2], torba: ['Torba', 'canta', 1] };
+const DOSE = { ev: ['shelf', 'crate', 'fridge', 'locker', 'canta', 'valiz'], hastane: ['locker', 'shelf', 'crate', 'canta', 'locker'], asker: ['locker', 'crate', 'crate', 'canta', 'shelf'], sanayi: ['crate', 'locker', 'barrel', 'shelf', 'torba'], orman: ['crate', 'shelf', 'torba', 'canta'], canta: ['valiz', 'canta', 'crate'], arac: ['crate', 'locker', 'torba'] };
+function esyala(m) {
+  m.org(0, 0); const bolge = (x, y) => m.placeAt(x, y), dolu = new Set([...m.npcs, ...m.foes].map(n => n.y * m.w + n.x)); for (const k in WORLD) dolu.add(WORLD[k].at[1] * m.w + WORLD[k].at[0]); dolu.add(m.start[1] * m.w + m.start[0]); for (const [x, y] of KOKLER) dolu.add(y * m.w + x);
+  const icerik = (o, p) => { const A = ARA[o.t]; if (!A) return; o.name = o.name || A[0]; o.oto = 1; o.lt = [A[1] || TEMA[p] || 'canta', A[2], p ? WORLD[p].t || 0 : 0, { locker: 14, crate: 12, jip: 14, kamyon: 14, konteyner: 16, vagon: 14, canta: 10 }[o.t] || 6]; };
+  // zaten duran mobilya ve araçlar
+  for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) { const o = m.o[y][x]; if (!o || o.root || ['loot', 'lt', 'act', 'dlg', 'note', 'say', 'pano', 'forge', 'kamp', 'kok', 'id', 'once'].some(k => o[k] !== undefined)) continue; const p = bolge(x, y); if (p && WORLD[p].safe) continue; icerik(o, p); }
+  const koy = (x, y, t, p) => { m.put(x, y, t); icerik(m.o[y][x], p); }, bos = (x, y) => m.in(x, y) && !m.blocked(x, y);
+  // Kare dolunca çevresindeki geçiş kopmamalı: komşu boşluklar tek parça kalır
+  const kopmaz = (x, y) => { const R = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]].map(([a, b]) => bos(x + a, y + b)); let n = 0; for (let i = 0; i < 8; i++) if (R[i] && !R[(i + 1) % 8]) n++; return n === 1; };
+  // odalar: duvar dibine
+  for (const r of m.rooms) {
+    const p = bolge(r.x, r.y); if (p && WORLD[p].safe) continue; const L = [], T = DOSE[TEMA[p]] || DOSE.ev;
+    for (let y = r.y + 1; y < r.y + r.h - 1; y++) for (let x = r.x + 1; x < r.x + r.w - 1; x++) {
+      if (m.o[y][x] || dolu.has(y * m.w + x)) continue; let duvar = 0, kapi = 0;
+      for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const X = x + a, Y = y + b, o = m.o[Y][X], kenar = X === r.x || Y === r.y || X === r.x + r.w - 1 || Y === r.y + r.h - 1; if (o && o.t === 'wall' && (!a || !b)) duvar = 1; if (kenar && (!o || o.t === 'door' || !['wall', 'window'].includes(o.t))) kapi = 1; }
+      if (duvar && !kapi) L.push([hash(x, y, 71), x, y]);
+    }
+    L.sort((a, b) => a[0] - b[0]); let n = clamp(Math.round(r.w * r.h / 16), 2, 16);
+    for (const [h, x, y] of L) { if (!n) break; const t = T[hash(x, y, 72) * T.length | 0]; if (OBJ[t].b && !kopmaz(x, y)) continue; koy(x, y, t, p); n--; }
+  }
+  // açık alanlar
+  const acik = (x, y) => m.in(x, y) && !m.o[y][x] && m.g[y][x] !== 'water' && m.g[y][x] !== 'ford' && !dolu.has(y * m.w + x) && !m.rooms.some(r => x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h);
+  for (const p in WORLD) {
+    const [X, Y, w, h] = WORLD[p].r; let n = WORLD[p].safe ? 3 : clamp(Math.round(w * h / 110), 4, 12);
+    for (let i = 0; i < 90 && n; i++) { const x = X + 1 + (hash(X + i, Y, 73) * (w - 2) | 0), y = Y + 1 + (hash(X, Y + i, 74) * (h - 2) | 0); if (!acik(x, y)) continue; const t = ['canta', 'torba', 'crate', 'valiz', 'barrel', 'torba'][hash(x, y, 75) * 6 | 0]; if (OBJ[t].b) { let q = 1; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (!bos(x + a, y + b)) q = 0; if (!q) continue; } m.clear(x, y, 1); koy(x, y, t, p); n--; }
+  }
+  // yol kenarları
+  for (let Y = 6; Y < m.h - 12; Y += 11) for (let X = 6; X < m.w - 12; X += 11) for (let i = 0; i < 12; i++) { const x = X + (hash(X, Y, 80 + i) * 11 | 0), y = Y + (hash(X, Y, 100 + i) * 11 | 0); if (bolge(x, y) || !['road', 'dirt'].includes(m.g[y][x]) || !acik(x, y)) continue; m.clear(x, y, 1); koy(x, y, ['canta', 'valiz', 'torba', 'bones'][hash(x, y, 76) * 4 | 0], null); break; }
+}

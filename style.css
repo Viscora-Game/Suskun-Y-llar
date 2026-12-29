@@ -57,6 +57,7 @@ canvas{image-rendering:pixelated}
 .ap{display:flex;gap:6px}
 .ap i{width:11px;height:11px;transform:rotate(45deg);border:1px solid var(--ice);background:#0b0f12aa}
 .ap i.f{background:var(--ice)}
+.ap i.y{background:linear-gradient(135deg,var(--ice) 50%,#0b0f12aa 50%)}
 #acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;min-height:48px}
 #cside{display:none;position:fixed;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));pointer-events:none;text-shadow:0 1px 3px #000}
 .fight #cside{display:block}

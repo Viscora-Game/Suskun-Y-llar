@@ -38,7 +38,7 @@ async function gezi(steps, tercih, opt = {}) {
     for (let tries = 0; tries < 25 && !ok; tries++) {
       if (!go()) { no++; if (no > 2) break; await settle(); continue; }
       for (let i = 0; i < 9000; i++) {
-        if (C || UI.paused() || G.mode !== 'explore') { if (C) fights++; break; } const h = G.hero(); if (!h.path.length && h.x === h.tx && h.y === h.ty && !G.intent) break; G.update(0.06); if (i % 60 === 0) await bekle();
+        if (C || UI.paused() || G.mode !== 'explore') { if (C) fights++; break; } const h = G.hero(); if (!h.path.length && !G.intent) break; G.update(0.06); if (i % 60 === 0) await bekle();
       }
       e = await settle(); if (e) break; const h = G.hero(); for (const m of S.party) if (m.hp < m.max * 0.5 && has('bandaj')) { take('bandaj'); m.hp = Math.min(m.max, m.hp + 12); }
       ok = Array.isArray(st) ? cheb({ x: h.tx, y: h.ty }, { x: st[0], y: st[1] }) <= (st[2] ? 1 : 0) : st === 'dinlen' || !!G.done;

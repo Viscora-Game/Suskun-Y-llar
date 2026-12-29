@@ -4,8 +4,8 @@
 Object.assign(ITEMS, {
   sopa: { n: 'Çivili Sopa', type: 'weapon', melee: 1, dmg: [5, 9], ap: 3, w: 1.8, noise: 3, kan: 25, d: 'Çiviler et arar. Kanatır.' },
   balta: { n: 'Balta', type: 'weapon', melee: 1, dmg: [9, 14], ap: 3, w: 2, noise: 4, d: 'Odun için yapılmış. Odunla sınırlı kalmamış.' },
-  balyoz: { n: 'Balyoz', type: 'weapon', melee: 1, dmg: [14, 21], ap: 5, w: 5, noise: 8, it: 1, d: 'Yavaş. Vurduğunu bir kare geri iter.' },
-  mizrak: { n: 'Mızrak', type: 'weapon', melee: 1, dmg: [7, 12], ap: 3, reach: 2, w: 2.2, noise: 2, d: 'İki kare öteden vurur.' },
+  balyoz: { n: 'Balyoz', type: 'weapon', melee: 1, dmg: [14, 21], ap: 5, w: 5, noise: 8, it: 1, d: 'Yavaş. Vurduğunu bir metre geri iter.' },
+  mizrak: { n: 'Mızrak', type: 'weapon', melee: 1, dmg: [7, 12], ap: 3, reach: 2, w: 2.2, noise: 2, d: 'İki metre öteden vurur.' },
   kurek: { n: 'Kürek', type: 'weapon', melee: 1, dmg: [7, 10], ap: 3, w: 2.2, noise: 5, sers: 25, d: 'Mezar da kazar. Bazen sersemletir.' },
   altipatlar: { n: 'Altıpatlar', type: 'weapon', dmg: [11, 16], ap: 3, range: 8, mag: 6, ammo: 'mermi', w: 1.2, noise: 32, d: 'Ağır tepme, ağır yara.' },
   pompali: { n: 'Pompalı Tüfek', type: 'weapon', dmg: [19, 28], ap: 4, range: 5, mag: 4, ammo: 'mermi', w: 3.6, noise: 48, it: 1, d: 'Yakında yıkıcı. Vurduğunu geri iter.' },
@@ -153,6 +153,9 @@ const GANIMET = {
   asker: [['mermi', 10, 5, 14], ['barut', 5, 1, 3], ['bandaj', 5, 1, 2], ['ilkyardim', 3, 1, 1], ['konserve', 4, 1, 3], ['pul', 5, 10, 30]],
   hastane: [['bandaj', 8, 1, 3], ['ilkyardim', 5, 1, 2], ['alkol', 6, 1, 3], ['ot', 5, 1, 3], ['bez', 5, 2, 4], ['pul', 3, 8, 20]],
   orman: [['odun', 8, 2, 5], ['deri', 4, 1, 2], ['ok', 6, 3, 7], ['ot', 5, 1, 2], ['et', 4, 1, 2]],
+  arac: [['hurda', 8, 1, 4], ['sise', 5, 1, 2], ['bez', 5, 1, 2], ['alkol', 3, 1, 1], ['konserve', 3, 1, 1], ['mermi', 3, 2, 5], ['barut', 2, 1, 1], ['pul', 4, 3, 10]],
+  mutfak: [['konserve', 9, 1, 2], ['sise', 6, 1, 3], ['alkol', 4, 1, 1], ['ot', 3, 1, 2], ['bez', 3, 1, 2]],
+  canta: [['konserve', 6, 1, 1], ['bez', 5, 1, 2], ['bandaj', 4, 1, 1], ['pul', 6, 4, 12], ['ot', 3, 1, 2], ['mermi', 3, 2, 6], ['ok', 3, 2, 4], ['sise', 4, 1, 1]],
   kok: [['kirik', 10, 1, 3], ['hurda', 5, 3, 6], ['pul', 8, 15, 45], ['mermi', 5, 5, 12], ['ilkyardim', 2, 1, 1]],
 };
 const EKIPMAN = [['bicak', 'levye', 'sopa', 'kurek', 'bere', 'bezmaske', 'ceket', 'arbalet'], ['pala', 'balta', 'mizrak', 'tabanca', 'yay', 'palto', 'migfer', 'ceket'], ['balyoz', 'altipatlar', 'tufek', 'yelek', 'raykaput', 'gazmaskesi', 'kurkmanto', 'raymigfer'], ['pompali', 'hafif', 'keskin', 'hurdazirh', 'kislayelek', 'raymigfer', 'gazmaskesi']];

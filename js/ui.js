@@ -41,7 +41,7 @@ const UI = {
     }
     $('noise').hidden = !G.map.suskun || C.noise < 5; $('noiseBar').style.width = C.noise + '%'; this.hud();
     const B = $('acts'); B.innerHTML = ''; $('combat').classList.toggle('wait', !C.input); if (!u || !C.input) { $('who').innerHTML = ''; return; }
-    const w = wpn(u); $('who').innerHTML = `<span class="ap" aria-label="${u.ap} aksiyon puanı">${Array.from({ length: Math.max(maxAP(u), u.ap) }, (_, i) => `<i class="${i < u.ap ? 'f' : ''}"></i>`).join('')}</span><span class="wp">${w.melee ? (w.dip || w.el ? w.n : '') : u.m.weapon.mag + '/' + w.mag}</span>`;
+    const w = wpn(u); $('who').innerHTML = `<span class="ap" aria-label="${sayi(u.ap)} aksiyon puanı">${Array.from({ length: Math.max(maxAP(u), Math.ceil(u.ap)) }, (_, i) => `<i class="${i + 0.95 < u.ap || i + 1 <= u.ap ? 'f' : i + 0.05 < u.ap ? 'y' : ''}"></i>`).join('')}</span><span class="wp">${w.melee ? (w.dip || w.el ? w.n : '') : u.m.weapon.mag + '/' + w.mag}</span>`;
     const add = (ic, tip, ap, n, f, ok = true, on2) => { const b = el('button', 'ic' + (on2 ? ' on' : ''), n ? `<em>${n}</em>` : '', f); b.prepend(iconCanvas(ic)); b.disabled = !ok; b.dataset.tip = tip + (ap ? `, ${ap} AP` : ''); b.setAttribute('aria-label', b.dataset.tip); B.append(b); };
     { const g = u.m.weapon, e = g && g.dur > 0 ? esya(g) : null; if (e && !e.melee && g.mag < e.mag) add('doldur', 'Doldur (R)', e.rl || 2, S.inv[e.ammo] || '0', doReload, u.ap >= (e.rl || 2)); }
     for (const id of ['bandaj', 'ilkyardim']) if (has(id)) add(id, ITEMS[id].n, healCost(u), S.inv[id], () => setMode(id), u.ap >= healCost(u), C.mode === id);
@@ -182,7 +182,7 @@ const UI = {
   },
   menu() {
     const snd = el('button', 'btn', Snd.on ? 'Sesi kapat' : 'Sesi aç', () => { Snd.toggle(); this.menu(); });
-    this.modal('Menü', [el('div', 'help', `<h3>Keşif</h3><p>Yürümek, konuşmak ve arama yapmak için tıkla veya dokun. Klavye: WASD yürü, E etkileşim, C gizlen, I çanta, J günlük, M harita, K grup. Fare tekeri yakınlaştırır.</p><h3>Dövüş</h3><p>Mavi kareye tıkla: yürü. Düşmana tıkla: saldır. Dokunmatikte ikinci dokunuş onaylar. Boşluk sırayı bitirir, R doldurur.</p><p>Diğer her şey Günlük içindeki Bilgiler sayfasında.</p><h3>Kayıt</h3><p>Oyun keşif sırasında kendiliğinden kaydedilir.</p>`)], [snd, el('button', 'btn', 'Ana menü', () => { save(); location.reload(); })]);
+    this.modal('Menü', [el('div', 'help', `<h3>Keşif</h3><p>Yürümek, konuşmak ve arama yapmak için tıkla veya dokun. Klavye: WASD yürü, E etkileşim, C gizlen, I çanta, J günlük, M harita, K grup. Fare tekeri yakınlaştırır.</p><h3>Dövüş</h3><p>Mavi alana tıkla: yürü. Düşmana tıkla: saldır. Dokunmatikte ikinci dokunuş onaylar. Boşluk sırayı bitirir, R doldurur.</p><p>Diğer her şey Günlük içindeki Bilgiler sayfasında.</p><h3>Kayıt</h3><p>Oyun keşif sırasında kendiliğinden kaydedilir.</p>`)], [snd, el('button', 'btn', 'Ana menü', () => { save(); location.reload(); })]);
   },
 
   // ---------- EKRANLAR ----------

@@ -13,23 +13,50 @@ function los(m, x0, y0, x1, y1) {
     const e2 = 2 * e; if (e2 >= dy) { e += dy; x += sx; } if (e2 <= dx) { e += dx; y += sy; }
   }
 }
-// Genişlik öncelikli arama. { dist, prev } döner.
-// Diziler havuzdan gelir; f.q gezilen kareler. Sonuç sekiz arama boyunca geçerlidir.
+// Arama. diag açıkken uzaklık metredir: düz adım 1, çapraz adım 1,4. { dist, prev } döner.
+// Diziler havuzdan gelir; f.q uzaklığa göre sıralı kareler. Sonuç sekiz arama boyunca geçerlidir.
 const POOL = []; let poolI = 0;
+const YON4 = [[1, 0, 10], [-1, 0, 10], [0, 1, 10], [0, -1, 10]], YON8 = [...YON4, [1, 1, 14], [1, -1, 14], [-1, 1, 14], [-1, -1, 14]];
 function flood(m, sx, sy, blocked, max = 999, diag = false) {
-  const W = m.w, N = W * m.h; let b = POOL[poolI = (poolI + 1) % 10]; if (!b || b.dist.length !== N) b = POOL[poolI] = { dist: new Int16Array(N).fill(-1), prev: new Int32Array(N).fill(-1), q: [], W }; else for (const i of b.q) { b.dist[i] = -1; b.prev[i] = -1; }
-  const { dist, prev } = b, q = b.q = [sy * W + sx]; dist[q[0]] = 0;
-  const D = diag ? [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]] : [[1, 0], [-1, 0], [0, 1], [0, -1]];
-  for (let i = 0; i < q.length; i++) {
-    const c = q[i], x = c % W, y = (c / W) | 0; if (dist[c] >= max) continue;
-    for (const [a, e] of D) {
-      const nx = x + a, ny = y + e, n = ny * W + nx;
-      if (!m.in(nx, ny) || dist[n] >= 0 || blocked(nx, ny)) continue;
+  const W = m.w, N = W * m.h; let b = POOL[poolI = (poolI + 1) % 10]; if (!b || b.dist.length !== N) b = POOL[poolI] = { dist: new Float64Array(N).fill(-1), prev: new Int32Array(N).fill(-1), q: [], W }; else for (const i of b.q) { b.dist[i] = -1; b.prev[i] = -1; }
+  const { dist, prev } = b, q = b.q = [], D = diag ? YON8 : YON4, K = [[sy * W + sx]], M = Math.round(max * 10); dist[sy * W + sx] = 0;
+  for (let c10 = 0; c10 < K.length; c10++) for (const c of K[c10] || []) {
+    if (Math.round(dist[c] * 10) !== c10) continue; q.push(c); const x = c % W, y = (c / W) | 0;
+    for (const [a, e, g] of D) {
+      const nx = x + a, ny = y + e, n = ny * W + nx, d = c10 + g;
+      if (d > M || !m.in(nx, ny) || (dist[n] >= 0 && dist[n] * 10 <= d + 0.01) || blocked(nx, ny)) continue;
       if (a && e && (m.blocked(nx, y) || m.blocked(x, ny))) continue;
-      dist[n] = dist[c] + 1; prev[n] = c; q.push(n);
+      dist[n] = d / 10; prev[n] = c; (K[d] || (K[d] = [])).push(n);
     }
   }
   return b;
+}
+// Gövde yarıçapı (metre): karakter bu kadar yer kaplar
+const GOVDE = 0.28;
+// (x0,y0)-(x1,y1) arası gövdeyle dümdüz yürünebilir mi?
+function duzYol(x0, y0, x1, y1, bl) {
+  const d = Math.hypot(x1 - x0, y1 - y0), n = Math.ceil(d / 0.2), R = GOVDE - 0.02;
+  for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / (n || 1), y = y0 + (y1 - y0) * i / (n || 1); for (const a of [-R, R]) for (const b of [-R, R]) if (bl(Math.round(x + a), Math.round(y + b))) return false; }
+  return true;
+}
+// Kare kare yolu düz çizgilere indirir
+function duzle(a, p, bl) {
+  const out = []; let x = a.x, y = a.y, i = 0; if (!p || !p.length) return p || [];
+  if (!duzYol(x, y, p[0].x, p[0].y, bl)) { out.push({ x: a.tx, y: a.ty }); x = a.tx; y = a.ty; }
+  while (i < p.length) { let j = i; while (j + 1 < p.length && j - i < 24 && duzYol(x, y, p[j + 1].x, p[j + 1].y, bl)) j++; out.push(p[j]); x = p[j].x; y = p[j].y; i = j + 1; }
+  return out;
+}
+// Noktayı dolu karelerin dışına iter; duvar boyunca kaymayı da bu sağlar
+function itele(x, y, bl) {
+  for (let t = 0; t < 3; t++) {
+    let ok = true; const X = Math.round(x), Y = Math.round(y);
+    for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+      if (!bl(X + i, Y + j)) continue; const px = clamp(x, X + i - 0.5, X + i + 0.5), py = clamp(y, Y + j - 0.5, Y + j + 0.5), dx = x - px, dy = y - py, d = Math.hypot(dx, dy);
+      if (d >= GOVDE) continue; ok = false; if (d > 1e-6) { x = px + dx / d * GOVDE; y = py + dy / d * GOVDE; } else { x -= i * GOVDE; y -= j * GOVDE; }
+    }
+    if (ok) break;
+  }
+  return [x, y];
 }
 function trace(f, x, y) {
   let c = y * f.W + x; if (f.dist[c] < 0) return null;
@@ -127,7 +154,7 @@ const G = {
   },
 
   // ---------- HAREKET ----------
-  walkTo(x, y, near, then) {
+  walkTo(x, y, near, then, tam) {
     const h = this.hero(), m = this.map, occ = new Set(this.actors.filter(o => o.kind !== 'party' && this.shown(o)).map(o => o.ty * m.w + o.tx)), bl = (a, b) => m.blocked(a, b) || occ.has(b * m.w + a);
     this.intent = null;
     if (near && cheb({ x: h.tx, y: h.ty }, { x, y }) <= 1) { h.path = []; this.intent = then; this.face(h, x); return true; }
@@ -135,7 +162,7 @@ const G = {
     if (near) { for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const X = x + a, Y = y + b; if (!m.in(X, Y)) continue; const d = f.dist[Y * m.w + X]; if (d >= 0 && (!best || d + (a && b ? 0.5 : 0) < best.d)) best = { x: X, y: Y, d: d + (a && b ? 0.5 : 0) }; } }
     else if (f.dist[y * m.w + x] >= 0) best = { x, y };
     if (!best) return false;
-    h.path = trace(f, best.x, best.y); this.intent = then ? () => { this.face(h, x); then(); } : null; this.pan = { x: 0, y: 0 };
+    h.path = duzle(h, trace(f, best.x, best.y), bl); if (tam && !near) { const [X, Y] = itele(clamp(tam.x, x - 0.49, x + 0.49), clamp(tam.y, y - 0.49, y + 0.49), bl), L = h.path, o = L[L.length - 2] || h; if (L.length && duzYol(o.x, o.y, X, Y, bl)) L[L.length - 1] = { x: X, y: Y }; else L.push({ x: X, y: Y }); } this.intent = then ? () => { this.face(h, x); then(); } : null; this.pan = { x: 0, y: 0 };
     return true;
   },
   face(a, x, y) { if (y === undefined) y = a.y; if (x !== a.x || y !== a.y) a.want = dirAng(x - a.x, y - a.y); const s = (x - a.x) - ((y === undefined ? a.y : y) - a.y); if (s) a.dir = s > 0 ? 1 : -1; },
@@ -147,6 +174,26 @@ const G = {
       a.walk = 0; return 'idle';
     }
     a.x += dx / d * s; a.y += dy / d * s; a.walk = 1; return 'move';
+  },
+
+  // Keşif yürüyüşü: konum süreklidir, tx/ty yalnızca üstünde durulan kareyi söyler
+  yuru(a, dt, speed) {
+    let s = speed * dt, git = 0; a.run = speed > 2.6;
+    while (s > 0 && a.path.length) {
+      const n = a.path[0], dx = n.x - a.x, dy = n.y - a.y, d = Math.hypot(dx, dy); if (d > 0.02) this.yon(a, dx, dy);
+      if (d <= s) { a.x = n.x; a.y = n.y; a.path.shift(); s -= d; git += d; } else { a.x += dx / d * s; a.y += dy / d * s; git += s; s = 0; }
+    }
+    return this.adim(a, git);
+  },
+  yon(a, dx, dy) { a.want = dirAng(dx, dy); const v = dx - dy; if (Math.abs(v) > 0.01) a.dir = v > 0 ? 1 : -1; },
+  adim(a, git) { a.tx = Math.round(a.x); a.ty = Math.round(a.y); if (git < 1e-5) { a.walk = 0; return 'idle'; } a.walk = 1; a.metre = (a.metre || 0) + git; if (a.metre >= 1) { a.metre -= 1; return 'step'; } return 'move'; },
+  // Tuş ya da çubukla serbest yürüyüş. vx, vy dünya yönü
+  serbest(h, vx, vy, dt, speed) {
+    const m = this.map, L = this.actors.filter(o => o.kind !== 'party' && this.shown(o) && Math.abs(o.x - h.x) < 3 && Math.abs(o.y - h.y) < 3), bl = (x, y) => m.blocked(x, y), d = Math.hypot(vx, vy), x0 = h.x, y0 = h.y; h.run = speed > 2.6;
+    let x = h.x + vx / d * speed * dt, y = h.y + vy / d * speed * dt;
+    for (const o of L) { const e = Math.hypot(x - o.x, y - o.y); if (e < 0.55 && e > 1e-6) { x = o.x + (x - o.x) / e * 0.55; y = o.y + (y - o.y) / e * 0.55; } }
+    [x, y] = itele(x, y, bl); if (bl(Math.round(x), Math.round(y))) { x = x0; y = y0; }
+    h.x = x; h.y = y; this.yon(h, vx, vy); const g = Math.hypot(x - x0, y - y0); return this.adim(h, g < speed * dt * 0.08 ? 0 : g);
   },
 
   update(dt) {
@@ -163,28 +210,21 @@ const G = {
     if (this.mode !== 'explore' || UI.paused()) return;
     { const H = Math.floor(S.hour); pass(dt / 45); if (Math.floor(S.hour) !== H) { UI.hud(); this.see(); if (S.hunger >= 95) for (const m of S.party) m.hp = Math.max(3, m.hp - 2); } }
     const h = this.hero(), sp = this.sneak ? 1.9 : 3.8;
-    if (h.x === h.tx && h.y === h.ty && !h.path.length) {
-      const K = this.keys, a = (K.d ? 1 : 0) - (K.a ? 1 : 0), b = (K.s ? 1 : 0) - (K.w ? 1 : 0);
-      if (a || b) {
-        const vx = Math.sign(a + b), vy = Math.sign(b - a), ok = (x, y) => !this.map.blocked(x, y) && !this.actors.some(o => o.kind !== 'party' && this.active(o) && o.tx === x && o.ty === y);
-        this.intent = null; this.pan = { x: 0, y: 0 };
-        const go = (p, q) => { h.path = [{ x: h.tx + p, y: h.ty + q }]; };
-        if (vx && vy) { if (ok(h.tx + vx, h.ty + vy) && ok(h.tx + vx, h.ty) && ok(h.tx, h.ty + vy)) go(vx, vy); else if (ok(h.tx + vx, h.ty)) go(vx, 0); else if (ok(h.tx, h.ty + vy)) go(0, vy); }
-        else if (ok(h.tx + vx, h.ty + vy)) go(vx, vy);
-      }
-    }
-    const st = this.stepActor(h, dt, sp);
-    if (st === 'step') { this.trail.unshift({ x: Math.round(h.x), y: Math.round(h.y) }); this.trail.length = Math.min(this.trail.length, 12); if (!this.sneak) { Snd.play('step'); const g = this.map.g[h.ty][h.tx]; if (['dirt', 'ash', 'field'].includes(g) && FX.rain < 0.3) FX.dust(h.x, h.y, 2); if (g === 'ford' || FX.rain > 0.5) FX.dust(h.x, h.y, 3, '#9fb8bb'); } }
-    if (st === 'step' || (h.x === h.tx && h.y === h.ty)) { const key = h.x + '_' + h.y; if (key !== this.last) { this.last = key; this.onTile(h.x, h.y); } }
+    const K = this.keys, a = K.jx !== undefined ? K.jx : (K.d ? 1 : 0) - (K.a ? 1 : 0), b = K.jx !== undefined ? K.jy : (K.s ? 1 : 0) - (K.w ? 1 : 0); let st;
+    if (a || b) { this.intent = null; h.path = []; this.pan = { x: 0, y: 0 }; st = this.serbest(h, a + b, b - a, dt, sp); } else st = this.yuru(h, dt, sp);
+    if (st === 'step') { this.trail.unshift({ x: h.x, y: h.y }); this.trail.length = Math.min(this.trail.length, 12); if (!this.sneak) { Snd.play('step'); const g = this.map.g[h.ty][h.tx]; if (['dirt', 'ash', 'field'].includes(g) && FX.rain < 0.3) FX.dust(h.x, h.y, 2); if (g === 'ford' || FX.rain > 0.5) FX.dust(h.x, h.y, 3, '#9fb8bb'); } }
+    { const key = h.tx + '_' + h.ty; if (key !== this.last) { this.last = key; this.onTile(h.tx, h.ty); } }
     if (this.mode !== 'explore' || UI.paused()) return;
     if (st === 'idle' && this.intent) { const f = this.intent; this.intent = null; f(); if (this.mode !== 'explore') return; }
     // yoldaşlar iz takip eder
     this.actors.filter(a => a.kind === 'party' && a !== h).forEach((a, i) => {
       const g = this.trail[(i + 1) * 2 - 1];
-      if (!a.path.length && a.x === a.tx && a.y === a.ty && g && cheb(a, h) > 1.5 + i && (g.x !== a.x || g.y !== a.y)) {
-        const f = flood(this.map, a.tx, a.ty, (x, y) => this.map.blocked(x, y), 60, true), p = trace(f, g.x, g.y); if (p) a.path = p.slice(0, 3);
+      a.tk = (a.tk || 0) - dt;
+      if (g && a.tk <= 0 && Math.hypot(a.x - h.x, a.y - h.y) > 1.4 + i * 0.9) {
+        a.tk = 0.3; const bl = (x, y) => this.map.blocked(x, y);
+        if (duzYol(a.x, a.y, g.x, g.y, bl)) a.path = [{ x: g.x, y: g.y }]; else { const p = trace(flood(this.map, a.tx, a.ty, bl, 60, true), Math.round(g.x), Math.round(g.y)); if (p) a.path = duzle(a, p, bl).slice(0, 3); }
       }
-      this.stepActor(a, dt, sp * (cheb(a, h) > 5 ? 1.7 : 1.08));
+      this.yuru(a, dt, sp * (cheb(a, h) > 5 ? 1.7 : 1.08));
     });
     this.gezinme(dt, h);
     this.det = (this.det || 0) - dt; if (this.det <= 0) { this.det = 0.15; this.detect(); }
@@ -207,7 +247,8 @@ const G = {
 
   // ---------- ETKİLEŞİM ----------
   objAt(x, y) { const o = this.map.in(x, y) && this.map.o[y][x]; return o && o.root ? o.root : o; },
-  loot(o) { const w = this.world(), k = o.x + '_' + o.y; return w.loot[k] || (o.loot ? (w.loot[k] = clone(o.loot)) : o.lt ? (w.loot[k] = ganimet(...o.lt)) : null); },
+  // Döşeme eşyası boşaldıktan beş gün sonra yeniden biraz dolar
+  loot(o) { const w = this.world(), k = o.x + '_' + o.y; if (o.oto) { w.lg = w.lg || {}; if (w.loot[k] && !w.loot[k].length && S.day - (w.lg[k] || 0) >= 5) delete w.loot[k]; if (!w.loot[k]) w.lg[k] = S.day; } return w.loot[k] || (o.loot ? (w.loot[k] = clone(o.loot)) : o.lt ? (w.loot[k] = ganimet(...o.lt)) : null); },
   usable(o) { return !!(o && !(o.once && S.flags[o.once]) && (o.loot || o.lt || o.act || o.dlg || o.note || o.say || o.pano || o.forge || o.kamp || o.kok !== undefined)); },
   use(o) {
     if (o.kok !== undefined) return kokAc(o.kok); if (o.pano) return UI.pano(o.pano); if (o.forge) return UI.demir(); if (o.kamp) return UI.kamp();
@@ -219,7 +260,7 @@ const G = {
     if (a.kind === 'party') { if (DLG[a.id]) UI.dlg(a.id); return; }
     const k = a.npc.dlg(); if (k) UI.dlg(k); else { const L = a.npc.say || ['...']; a.npc.i = ((a.npc.i === undefined ? rnd(0, 9) : a.npc.i) + 1) % L.length; this.face(a, this.hero().x, this.hero().y); this.say(a, L[a.npc.i]); }
   },
-  tap(x, y, a) {
+  tap(x, y, a, tam) {
     if (UI.paused()) return;
     if (this.mode === 'combat') return combatTap(x, y, a);
     if (this.mode !== 'explore') return;
@@ -236,7 +277,7 @@ const G = {
     const o = this.objAt(x, y);
     if (this.usable(o)) { if (!this.walkTo(o.x, o.y, true, () => this.use(o))) UI.toast('Oraya ulaşamıyorsun'); return; }
     if (!this.map.in(x, y) || this.map.blocked(x, y)) return;
-    if (this.walkTo(x, y)) this.fx.push({ type: 'mark', x, y, t: 0, d: 0.5 });
+    if (this.walkTo(x, y, false, null, tam)) this.fx.push({ type: 'mark', x: tam ? tam.x : x, y: tam ? tam.y : y, t: 0, d: 0.5 });
   },
   yakin() {
     const h = this.hero(); if (!h) return null; let b = null; const q = (d, n, f) => { if (d <= 1.5 && (!b || d < b.d)) b = { d, n, f }; };
@@ -258,7 +299,7 @@ const G = {
   cy() { this.cyv = this.cyv === undefined ? 0.5 : this.cyv + ((UI.talking() ? 0.36 : this.mode === 'combat' ? 0.45 : 0.5) - this.cyv) * 0.08; return Math.round(this.H * this.cyv); },
   snapCam() { this.cam = this.focus(); },
   toScreen(x, y) { const p = iso(x, y); return { x: (p.x - this.cam.x - this.pan.x) * this.zoom + this.W / 2, y: (p.y - this.cam.y - this.pan.y) * this.zoom + this.cyp }; },
-  toTile(sx, sy) { const a = ((sx - this.W / 2) / this.zoom + this.cam.x + this.pan.x) / 32, b = ((sy - this.cyp) / this.zoom + this.cam.y + this.pan.y) / 16; return { x: Math.round((a + b) / 2), y: Math.round((b - a) / 2) }; },
+  toTile(sx, sy) { const a = ((sx - this.W / 2) / this.zoom + this.cam.x + this.pan.x) / 32, b = ((sy - this.cyp) / this.zoom + this.cam.y + this.pan.y) / 16; const x = (a + b) / 2, y = (b - a) / 2; return { x: Math.round(x), y: Math.round(y), tam: { x, y } }; },
   pick(sx, sy) {
     const t = this.toTile(sx, sy); let best = null;
     for (const a of this.actors) {
@@ -334,8 +375,8 @@ const G = {
       const hv = this.hover; let nm = null;
       for (let y = Math.max(0, Math.round(h.y) - 7); y < Math.min(m.h, h.y + 8); y++) for (let x = Math.max(0, Math.round(h.x) - 7); x < Math.min(m.w, h.x + 8); x++) {
         const o = m.o[y][x]; if (!this.usable(o) || !this.vis[y * m.w + x]) continue; if ((o.loot || (o.lt && this.world().loot[o.x + '_' + o.y])) && !this.loot(o).length) continue; if (o.note && S.notes.includes(o.note)) continue;
-        const p = iso(x, y), d = cheb({ x, y }, h), b = Math.sin(this.time * 4 + x) * 2, top = ['shelf', 'locker', 'door'].includes(o.t) ? 56 : 36;
-        poly(c, '#e9b04c', [p.x, p.y - top - 5 + b, p.x + 4, p.y - top + b, p.x, p.y - top + 5 + b, p.x - 4, p.y - top + b]);
+        const e_ = Math.hypot(x - h.x, y - h.y); if (o.oto && e_ > 5) continue; const p = iso(x, y), d = cheb({ x, y }, h), b = Math.sin(this.time * 4 + x) * 2, top = ['shelf', 'locker', 'door'].includes(o.t) ? 56 : 36;
+        { const s = o.oto ? 3 : 5; c.globalAlpha = o.oto ? clamp((5 - e_) / 1.5, 0, 0.85) : 1; poly(c, o.oto ? '#d8cfb4' : '#e9b04c', [p.x, p.y - top - s + b, p.x + s * 0.8, p.y - top + b, p.x, p.y - top + s + b, p.x - s * 0.8, p.y - top + b]); c.globalAlpha = 1; }
         if (o.name) { const over = hv && hv.x === x && hv.y === y, e = over ? -1 : Math.hypot(x - h.x, y - h.y); if ((over || d <= 1.5) && (!nm || e < nm.e)) nm = { e, n: o.name, x: p.x, y: p.y - top - 11 + b }; }
       }
       if (nm) T(nm.n, nm.x, nm.y, '#e8e0cc');
@@ -375,7 +416,7 @@ const G = {
       if (P.size === 2) { o.x = e.clientX; o.y = e.clientY; const [a, b] = [...P.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch) this.setZoom(this.zoomRaw * d / pinch); pinch = d; return; }
       if (moved < 9 && Math.hypot(dx, dy) < 9) return; moved = 99; this.pan.x -= dx / this.zoom; this.pan.y -= dy / this.zoom; o.x = e.clientX; o.y = e.clientY;
     });
-    const up = e => { if (!P.delete(e.pointerId)) return; if (moved < 9 && e.type === 'pointerup' && this.map) { this.touch = e.pointerType !== 'mouse'; const t = this.pick(e.clientX, e.clientY); this.tap(t.x, t.y, t.a); } };
+    const up = e => { if (!P.delete(e.pointerId)) return; if (moved < 9 && e.type === 'pointerup' && this.map) { this.touch = e.pointerType !== 'mouse'; const t = this.pick(e.clientX, e.clientY); this.tap(t.x, t.y, t.a, t.tam); } };
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
     cv.addEventListener('wheel', e => { e.preventDefault(); this.setZoom(this.zoomRaw * (e.deltaY < 0 ? 1.12 : 0.89)); }, { passive: false });
     const code = { KeyW: 'w', KeyA: 'a', KeyS: 's', KeyD: 'd', ArrowUp: 'w', ArrowLeft: 'a', ArrowDown: 's', ArrowRight: 'd' };

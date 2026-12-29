@@ -38,18 +38,18 @@ function inCover(t, x, y) {
   return !!(Math.abs(dy) >= Math.abs(dx) && dy && G.map.blocked(t.tx, t.ty + Math.sign(dy)));
 }
 function hitPct(u, t, x = u.tx, y = u.ty) {
-  const w = wpn(u), d = Math.max(Math.abs(t.tx - x), Math.abs(t.ty - y)); let p;
+  const w = wpn(u), d = Math.hypot(t.tx - x, t.ty - y); let p;
   if (w.melee) p = 76 + u.m.s.agi * 2 - (t.m.s.agi || 0) * 2;
-  else { p = 62 + u.m.s.per * 5 - Math.max(0, d - 4) * 5 - (d <= 1 && !w.melee ? 15 : 0); if (inCover(t, x, y)) p -= 28; if (u.foe) p -= 12; }
+  else { p = 62 + u.m.s.per * 5 - Math.max(0, d - 4) * 5 - (d < 1.5 && !w.melee ? 15 : 0); if (inCover(t, x, y)) p -= 28; if (u.foe) p -= 12; }
   p += (w.isabet || 0) + uLv(u) * 1.5 - giysiTop(t.m, 'kac');
   if (t.guard) p -= 22; if (t.down) p += 30; if (t.sleep) p += 20;
   if (u.side === 'party' && S.fatigue > 70) p -= 10;
   return clamp(Math.round(p), 5, 97);
 }
 function canHit(u, t, x = u.tx, y = u.ty) {
-  const w = wpn(u), d = Math.max(Math.abs(t.tx - x), Math.abs(t.ty - y));
-  if (d > menzil(w)) return false;
-  if (w.melee && d === 1 && Math.abs(t.tx - x) && Math.abs(t.ty - y) && G.map.blocked(t.tx, y) && G.map.blocked(x, t.ty)) return false;
+  const w = wpn(u), d = Math.hypot(t.tx - x, t.ty - y);
+  if (d > menzil(w) + 0.5) return false;
+  if (w.melee && d < 1.5 && Math.abs(t.tx - x) && Math.abs(t.ty - y) && G.map.blocked(t.tx, y) && G.map.blocked(x, t.ty)) return false;
   return los(G.map, x, y, t.tx, t.ty);
 }
 const obeys = u => u.id === 'oyuncu' || u.m.trust >= 40;
@@ -65,6 +65,7 @@ async function startCombat(foes, opts = {}) {
     if (b) { a.tx = b[1]; a.ty = b[2]; } used.push([a.tx, a.ty]);
   };
   for (const a of [...foes, ...party]) a.path = [];
+  { const dolu = new Set(); for (const a of foes) { const k = a.tx + '_' + a.ty; if (dolu.has(k)) free(a); dolu.add(a.tx + '_' + a.ty); } }
   party.forEach(free);
   const foePos = []; for (const a of foes) foePos.push(a);
   C = { units: [...party, ...foes], round: 0, noise: 0, waves: 0, active: null, input: false, over: null, mode: null, burn: [], surprise: !!opts.surprise, loud: null, kok: opts.kok, dalga: opts.dalga || 0 };
@@ -135,12 +136,14 @@ async function loyaltyCheck(u) {
 }
 
 // ---------- EYLEMLER ----------
-async function moveStep(u, x, y) { u.ap--; G.face(u, x, y); u.tx = x; u.ty = y; u.walk = 1; Snd.play('step'); if (FX.rain < 0.3) FX.dust(u.x, u.y, 2); await sleep(155); if (C && C.burn.some(b => b.x === x && b.y === y)) { const d = rnd(2, 4); G.text(u, `-${d} yanık`, '#ff9a4a'); await wound(u, d); } }
+// Hareket puanı metreyle azalır: düz 1, çapraz 1,4
+const yuvar = n => Math.round(n * 10) / 10, sayi = n => String(yuvar(n)).replace('.', ',');
+async function moveStep(u, x, y) { const uz = x !== u.tx && y !== u.ty ? 1.4 : 1; u.ap = Math.max(0, yuvar(u.ap - uz)); G.face(u, x, y); u.tx = x; u.ty = y; u.walk = 1; Snd.play('step'); if (FX.rain < 0.3) FX.dust(u.x, u.y, 2); await sleep(155 * uz); if (C && C.burn.some(b => b.x === x && b.y === y)) { const d = rnd(2, 4); G.text(u, `-${d} yanık`, '#ff9a4a'); await wound(u, d); } }
 
 const SES = { tabanca: 'shot', altipatlar: 'agirshot', tufek: 'agirshot', pompali: 'pompa', hafif: 'seri', keskin: 'agirshot', arbalet: 'bow', yay: 'bow', balyoz: 'agir', kurek: 'agir', levye: 'agir', sopa: 'agir', balta: 'agir' };
 const SARS = { pompali: 13, keskin: 11, tufek: 9, altipatlar: 9, balyoz: 9, balta: 5, kurek: 5 };
 async function attack(u, t) {
-  const w = wpn(u), pct = hitPct(u, t), g = u.m.weapon, id = w.dip || w.el || !g || g.own ? '' : g.id, fam = u.side === 'party' ? aile(u) : null; u.ap -= w.ap; G.face(u, t.tx, t.ty); G.animate(u, w.dip ? 'dip' : 'atk', w.melee ? (w.ap > 4 ? 0.72 : 0.55) : 0.4); if (w.melee) await sleep(w.ap > 4 ? 240 : 130);
+  const w = wpn(u), pct = hitPct(u, t), g = u.m.weapon, id = w.dip || w.el || !g || g.own ? '' : g.id, fam = u.side === 'party' ? aile(u) : null; u.ap = yuvar(u.ap - w.ap); G.face(u, t.tx, t.ty); G.animate(u, w.dip ? 'dip' : 'atk', w.melee ? (w.ap > 4 ? 0.72 : 0.55) : 0.4); if (w.melee) await sleep(w.ap > 4 ? 240 : 130);
   if (g && !g.own && g.dur > 0 && u.side === 'party') { g.dur = Math.max(0, g.dur - (w.dip ? 0.7 : w.melee ? 1.4 : 1)); if (!g.dur) UI.toast(`${gearName(g)} kırıldı`, 'bad'); }
   if (w.noise) { C.noise = Math.min(100, C.noise + w.noise); if (w.noise > 20) C.loud = u; }
   let vurdu = 0;
@@ -218,21 +221,21 @@ async function ai(u) {
     if (near.length && u.ap >= 3) { u.ap -= 3; u.cool = 3; G.animate(u, 'atk', 0.8); G.fx.push({ type: 'wave', x: u.x, y: u.y, r: d.scream, t: 0, d: 0.9 }); Snd.play('scream'); G.shake = 9; log(`${u.m.n} çığlık attı. Yakındakiler 3 AP kaybediyor.`); for (const t of near) { t.stun = 3; G.text(t, 'Sağır', '#e8d3a0'); } await sleep(800); }
   } else if (u.cool) u.cool--;
   if (d && d.av) { // geyik dövüşmez, kaçar
-    const f = flood(G.map, u.tx, u.ty, blockFor(u), u.ap); let b = null; for (const i of f.q) { const x = i % f.W, y = i / f.W | 0, e = Math.min(...enemiesOf(u).map(t => Math.hypot(t.tx - x, t.ty - y))); if (!b || e > b[0]) b = [e, x, y]; }
+    const f = flood(G.map, u.tx, u.ty, blockFor(u), u.ap, true); let b = null; for (const i of f.q) { const x = i % f.W, y = i / f.W | 0, e = Math.min(...enemiesOf(u).map(t => Math.hypot(t.tx - x, t.ty - y))); if (!b || e > b[0]) b = [e, x, y]; }
     if (b) for (const p of trace(f, b[1], b[2])) await moveStep(u, p.x, p.y); if (b && b[0] > 9) { u.gone = true; if (u.key !== undefined) G.world().dead[u.key] = S.day; G.actors = G.actors.filter(a => a !== u); log('Geyik gözden kayboldu.'); } return;
   }
   if (u.lure) {
     const L = u.lure; if (u.lureT > 0) u.lureT--; else u.lure = null; G.text(u, 'Sese gidiyor', '#9ec4cc');
-    const f = flood(G.map, u.tx, u.ty, blockFor(u), 45); let b = null;
+    const f = flood(G.map, u.tx, u.ty, blockFor(u), 45, true); let b = null;
     for (let x = L.x - 1; x <= L.x + 1; x++) for (let y = L.y - 1; y <= L.y + 1; y++) if (G.map.in(x, y)) { const q = f.dist[y * f.W + x]; if (q >= 0 && (!b || q < b.q)) b = { x, y, q }; }
-    if (b) for (const p of trace(f, b.x, b.y)) { if (u.ap < 1) break; await moveStep(u, p.x, p.y); }
+    if (b) for (const p of trace(f, b.x, b.y)) { if (u.ap < (p.x !== u.tx && p.y !== u.ty ? 1.4 : 1)) break; await moveStep(u, p.x, p.y); }
     return;
   }
   let placed = false;
   for (let guard = 0; guard < 40 && !C.over && able(u); guard++) {
     const T = enemiesOf(u); if (!T.length) return; { const g = u.m.weapon, e = g && !g.own && g.dur > 0 ? esya(g) : null, dip = T.some(t => cheb({ x: t.tx, y: t.ty }, { x: u.tx, y: u.ty }) <= 1); u.yakin = !!(e && !e.melee && ((g.mag <= 0 && (dip || u.kuru)) || (dip && u.ap < e.ap) || (dip && e.range > 8 && g.mag > 0 && Math.random() < 0.5))); } const w = wpn(u);
     if (!w.melee && u.m.weapon.mag <= 0) { if (reload(u)) { await sleep(750); continue; } if (!u.kuru && u.side === 'party') { u.kuru = 1; continue; } return; }
-    const f = flood(G.map, u.tx, u.ty, blockFor(u), 45);
+    const f = flood(G.map, u.tx, u.ty, blockFor(u), 45, true);
     if (!w.melee && !placed) {
       // Ateş hattı ve siper veren en iyi kareyi bul
       placed = true; let best = null;
@@ -252,7 +255,7 @@ async function ai(u) {
       if (!a && !b) continue; const x = t.tx + a, y = t.ty + b; if (!G.map.in(x, y)) continue; let q = f.dist[y * f.W + x]; if (q < 0 || !canHit(u, t, x, y)) continue;
       if (u.m.monster && t === C.loud) q -= 5; if (!goal || q < goal.q) goal = { q, x, y };
     }
-    if (!goal) return; const p = trace(f, goal.x, goal.y); if (!p.length) return; await moveStep(u, p[0].x, p[0].y);
+    if (!goal) return; const p = trace(f, goal.x, goal.y); if (!p.length || u.ap < (p[0].x !== u.tx && p[0].y !== u.ty ? 1.4 : 1)) return; await moveStep(u, p[0].x, p[0].y);
   }
 }
 
@@ -271,7 +274,7 @@ function doReload() { locked(async u => { if (reload(u)) await sleep(750); }); }
 function setMode(m) { if (!C || !C.input) return; C.mode = C.mode === m ? null : m; C.sel = null; UI.combat(); }
 
 const healCost = u => u.m.healer ? 1 : 2;
-function throwOk(u, x, y) { return G.map.in(x, y) && !G.map.opaque(x, y) && cheb({ x: u.tx, y: u.ty }, { x, y }) <= 7 && los(G.map, u.tx, u.ty, x, y); }
+function throwOk(u, x, y) { return G.map.in(x, y) && !G.map.opaque(x, y) && Math.hypot(u.tx - x, u.ty - y) <= 7.5 && los(G.map, u.tx, u.ty, x, y); }
 
 function combatTap(x, y, a) {
   if (!C || !C.input || C.busy) return; const u = C.active, same = C.sel && C.sel.x === x && C.sel.y === y;
@@ -304,12 +307,12 @@ function combatTap(x, y, a) {
     if (canHit(u, t)) return locked(() => attack(u, t));
     if (!w.melee) return UI.toast('Menzil dışında veya görüş yok', 'bad');
     // yakın dövüşte yürü ve vur
-    const f = flood(G.map, u.tx, u.ty, blockFor(u), u.ap); let b = null;
+    const f = flood(G.map, u.tx, u.ty, blockFor(u), u.ap, true); let b = null;
     const M = menzil(w); for (let i = -M; i <= M; i++) for (let j = -M; j <= M; j++) { const X = t.tx + i, Y = t.ty + j; if (!G.map.in(X, Y)) continue; const q = f.dist[Y * f.W + X]; if (q >= 0 && canHit(u, t, X, Y) && (!b || q < b.q)) b = { x: X, y: Y, q }; }
     if (!b || b.q + w.ap > u.ap) return UI.toast('Bu tur yetişemezsin', 'bad');
     return locked(async () => { for (const p of trace(f, b.x, b.y)) await moveStep(u, p.x, p.y); await attack(u, t); });
   }
-  const f = flood(G.map, u.tx, u.ty, blockFor(u), u.ap), p = G.map.in(x, y) && trace(f, x, y); if (!p || !p.length) return;
+  const f = flood(G.map, u.tx, u.ty, blockFor(u), u.ap, true), p = G.map.in(x, y) && trace(f, x, y); if (!p || !p.length) return;
   if (G.touch && !same) { C.sel = { x, y }; return UI.combat(); }
   locked(async () => { for (const s of p) await moveStep(u, s.x, s.y); });
 }
@@ -319,7 +322,7 @@ function combatInfo() {
   const t = h.t || (h.a && h.a.unit && h.a.side !== 'party' ? h.a : C.units.find(q => able(q) && q.side !== 'party' && q.tx === h.x && q.ty === h.y)), again = G.touch ? '<br>onay için tekrar dokun' : '';
   if (C.mode) return C.mode === 'sise' || C.mode === 'molotof' || C.mode === 'saat' ? 'Buraya at' + again : 'Kimi tedavi edeceksin?';
   if (t && alive(t)) { const [a, b] = hasar(u, t, w); return `<b>%${hitPct(u, t)}</b> ${w.seri ? w.seri + ' x ' : ''}${a}-${b} hasar, ${w.ap} AP${w.dip || w.el ? '<br>' + w.n : ''}${!w.melee && inCover(t, u.tx, u.ty) ? '<br>siperde' : ''}${again}`; }
-  const f = flood(G.map, u.tx, u.ty, blockFor(u), u.ap), q = G.map.in(h.x, h.y) ? f.dist[h.y * f.W + h.x] : -1; return q > 0 ? `${q} AP${again}` : '';
+  const f = flood(G.map, u.tx, u.ty, blockFor(u), u.ap, true), q = G.map.in(h.x, h.y) ? f.dist[h.y * f.W + h.x] : -1; return q > 0 ? `${sayi(q)} metre<br>${sayi(u.ap - q)} AP kalır${again}` : '';
 }
 
 function combatOverlay(c, dia) {
@@ -329,10 +332,15 @@ function combatOverlay(c, dia) {
     if (h && throwOk(u, h.x, h.y)) for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (C.mode === 'molotof' || (!a && !b)) dia(h.x + a, h.y + b, 'rgba(240,120,50,.45)', 0.9); return;
   }
   if (C.mode) { for (const q of C.units) if (alive(q) && q.side === 'party' && cheb({ x: u.tx, y: u.ty }, { x: q.tx, y: q.ty }) <= 1) dia(q.tx, q.ty, 'rgba(150,200,110,.45)', 0.92); return; }
-  const f = flood(G.map, u.tx, u.ty, blockFor(u), u.ap), w = wpn(u);
-  for (const i of f.q) if (f.dist[i] > 0) dia(i % f.W, (i / f.W) | 0, u.ap - f.dist[i] >= w.ap ? 'rgba(127,184,196,.20)' : 'rgba(127,184,196,.09)', 0.92);
+  const f = flood(G.map, u.tx, u.ty, blockFor(u), u.ap, true), w = wpn(u);
+  const alan = (n, dol, ciz) => { // n metreye kadar gidilebilen yer
+    const ic = (x, y) => { const d = G.map.in(x, y) ? f.dist[y * f.W + x] : -1; return d >= 0 && d <= n + 0.01; }; c.fillStyle = dol; c.beginPath(); const kenar = [];
+    for (const i of f.q) { const x = i % f.W, y = (i / f.W) | 0; if (!ic(x, y)) continue; const p = iso(x, y); c.moveTo(p.x, p.y - 16); c.lineTo(p.x + 32, p.y); c.lineTo(p.x, p.y + 16); c.lineTo(p.x - 32, p.y); c.closePath(); if (!ic(x + 1, y)) kenar.push([p.x + 32, p.y, p.x, p.y + 16]); if (!ic(x - 1, y)) kenar.push([p.x, p.y - 16, p.x - 32, p.y]); if (!ic(x, y + 1)) kenar.push([p.x, p.y + 16, p.x - 32, p.y]); if (!ic(x, y - 1)) kenar.push([p.x + 32, p.y, p.x, p.y - 16]); }
+    c.fill(); c.strokeStyle = ciz; c.lineWidth = 1.5; c.beginPath(); for (const k of kenar) { c.moveTo(k[0], k[1]); c.lineTo(k[2], k[3]); } c.stroke();
+  };
+  alan(u.ap, 'rgba(127,184,196,.08)', 'rgba(127,184,196,.35)'); if (u.ap >= w.ap) alan(u.ap - w.ap, 'rgba(127,184,196,.10)', 'rgba(160,214,224,.6)');
   for (const t of C.units) if (able(t) && t.side !== 'party' && canHit(u, t)) dia(t.tx, t.ty, 'rgba(200,72,60,.4)', 0.95);
-  if (h && G.map.in(h.x, h.y)) { const p = trace(f, h.x, h.y); if (p) for (const s of p) dia(s.x, s.y, 'rgba(233,176,76,.42)', 0.6); if (h.t) dia(h.t.tx, h.t.ty, 'rgba(240,90,70,.5)', 1); }
+  if (h && G.map.in(h.x, h.y)) { const p = trace(f, h.x, h.y); if (p && p.length) { const s = p[p.length - 1], q = iso(s.x, s.y); let o = iso(u.tx, u.ty); c.strokeStyle = 'rgba(233,176,76,.85)'; c.lineWidth = 2.5; c.setLineDash([6, 5]); c.beginPath(); c.moveTo(o.x, o.y); for (const e of duzle({ x: u.tx, y: u.ty, tx: u.tx, ty: u.ty }, p, blockFor(u))) { o = iso(e.x, e.y); c.lineTo(o.x, o.y); } c.stroke(); c.setLineDash([]); c.beginPath(); c.ellipse(q.x, q.y, 14, 7, 0, 0, 7); c.stroke(); } if (h.t) dia(h.t.tx, h.t.ty, 'rgba(240,90,70,.5)', 1); }
 }
 
 function finish() {

@@ -25,7 +25,7 @@ Object.assign(G, {
         let q = Math.abs(dirAng(h.x - a.x, h.y - a.y) - (a.ang || 0)); q = Math.min(q, T2 - q); const V = (night ? 6 : 10) * (this.sneak ? 0.55 : 1); if (sakli ? d < 1.6 : (d < V && (q < 1.15 || d < 2.5))) g += 0.7 + (1 - d / V) * 2;
       }
       if (sakli && d > 1.6) g *= 0.25; const eski = a.sus || 0;
-      if (a.type === 'geyik') { if (g > 0 && !a.path.length) { const f = yakinFlood(a, 10); let b = null; for (const i of f.q) { const x = i % f.W, y = i / f.W | 0, e = Math.hypot(x - h.x, y - h.y); if (!b || e > b[0]) b = [e, x, y]; } if (b) { a.path = trace(f, b[1], b[2]); a.kosar = 1; } } a.alert = g > 0; continue; }
+      if (a.type === 'geyik') { if (g > 0 && !a.path.length) { const f = yakinFlood(a, 10); let b = null; for (const i of f.q) { const x = i % f.W, y = i / f.W | 0, e = Math.hypot(x - h.x, y - h.y); if (!b || e > b[0]) b = [e, x, y]; } if (b) { a.path = duzle(a, trace(f, b[1], b[2]), (x, y) => this.map.blocked(x, y)); a.kosar = 1; } } a.alert = g > 0; continue; }
       a.sus = clamp(eski + (g ? g * dt * (a.av ? 2 : 1) : -dt * (a.av ? 0.22 : 0.14)), 0, 1.25); if (g > 0) a.iz = [Math.round(h.x), Math.round(h.y)];
       if (a.sleep && a.sus > 0.55) { a.sleep = 0; Snd.play('uyan'); }
       if (a.sus >= 1 && !a.av) { a.av = 1; a.path = []; Snd.play('fark'); this.text(a, '!', '#ff6a4a'); for (const b of this.actors) if (b !== a && b.kind === 'foe' && b.g === a.g && !b.sleep && cheb(a, b) < 10) { b.sus = Math.max(b.sus || 0, 0.9); b.iz = a.iz; } }
@@ -50,7 +50,7 @@ Object.assign(G, {
   kacis(g) {
     const h = this.hero(), F_ = this.actors.filter(a => a.kind === 'foe' && [].concat(g).includes(a.g)), f = yakinFlood(h, 24); let b = null;
     for (const i of f.q) { const x = i % f.W, y = i / f.W | 0, e = Math.min(...F_.map(a => Math.hypot(a.x - x, a.y - y)), 40) - f.dist[i] * 0.15; if (!b || e > b[0]) b = [e, x, y]; }
-    if (b) h.path = trace(f, b[1], b[2]); for (const a of F_) { a.yorgun = 1.8; a.av = 0; } if (this.sneak) UI.toggleSneak(); UI.banner('Koş');
+    if (b) h.path = duzle(h, trace(f, b[1], b[2]), (x, y) => this.map.blocked(x, y)); for (const a of F_) { a.yorgun = 1.8; a.av = 0; } if (this.sneak) UI.toggleSneak(); UI.banner('Koş');
   },
   gezinme(dt, h) {
     for (const a of this.actors) if (a.kind === 'foe' && !a.sleep && cheb(a, h) < 30 && !this.isPassive(a) && this.active(a)) {
@@ -58,13 +58,13 @@ Object.assign(G, {
       if (a.kosar && a.path.length) sp = 5; else a.kosar = 0;
       if (a.av || (a.sus > 0.55 && a.iz)) {
         sp = a.av ? HIZ[a.type] || 3.25 : 1.9; a.tk = (a.tk || 0) - dt; const hed = a.av ? [h.tx, h.ty] : a.iz;
-        if (a.tk <= 0 && a.x === a.tx && a.y === a.ty) { a.tk = a.av ? 0.35 : 1.2; const f = yakinFlood(a, 30); let b = null; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const X = hed[0] + i, Y = hed[1] + j; if (!this.map.in(X, Y)) continue; const d = f.dist[Y * f.W + X]; if (d >= 0 && (!b || d < b[0])) b = [d, X, Y]; } if (b) a.path = trace(f, b[1], b[2]) || []; else if (a.av) a.sus -= 0.1; }
-      } else if (a.iz && a.sus < 0.2 && !a.path.length && (a.tx !== a.hx || a.ty !== a.hy)) { a.iz = null; const p = trace(yakinFlood(a, 40), a.hx, a.hy); if (p) a.path = p; }
+        if (a.tk <= 0) { a.tk = a.av ? 0.35 : 1.2; const f = yakinFlood(a, 30); let b = null; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const X = hed[0] + i, Y = hed[1] + j; if (!this.map.in(X, Y)) continue; const d = f.dist[Y * f.W + X]; if (d >= 0 && (!b || d < b[0])) b = [d, X, Y]; } if (b) a.path = duzle(a, trace(f, b[1], b[2]), (x, y) => this.map.blocked(x, y)); else if (a.av) a.sus -= 0.1; }
+      } else if (a.iz && a.sus < 0.2 && !a.path.length && (a.tx !== a.hx || a.ty !== a.hy)) { a.iz = null; const p = trace(yakinFlood(a, 40), a.hx, a.hy); if (p) a.path = duzle(a, p, (x, y) => this.map.blocked(x, y)); }
       else {
         a.wander = (a.wander || 2 + Math.random() * 4) - dt;
-        if (a.wander <= 0 && !a.path.length) { a.wander = 3 + Math.random() * 5; const x = a.hx + rnd(-3, 3), y = a.hy + rnd(-3, 3); if (this.map.in(x, y) && !this.map.blocked(x, y) && !this.at(x, y)) { const p = trace(flood(this.map, a.tx, a.ty, (p, q) => this.map.blocked(p, q), 8), x, y); if (p) a.path = p; } }
+        if (a.wander <= 0 && !a.path.length) { a.wander = 3 + Math.random() * 5; const x = a.hx + rnd(-3, 3), y = a.hy + rnd(-3, 3); if (this.map.in(x, y) && !this.map.blocked(x, y) && !this.at(x, y)) { const p = trace(flood(this.map, a.tx, a.ty, (p, q) => this.map.blocked(p, q), 8, true), x, y); if (p) a.path = duzle(a, p, (x, y) => this.map.blocked(x, y)); } }
       }
-      this.stepActor(a, dt, sp);
+      this.yuru(a, dt, sp);
     }
     if (this.yem) { this.yem.t -= dt; if (this.yem.t <= 0) this.yem = null; else if ((this.yem.k = (this.yem.k || 0) - dt) <= 0) { this.yem.k = 1.2; Snd.play('tik'); this.fx.push({ type: 'wave', x: this.yem.x, y: this.yem.y, r: 4, t: 0, d: 0.9, col: '#9ec4cc' }); } }
   },
