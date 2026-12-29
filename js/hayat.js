@@ -24,7 +24,7 @@ const AY0 = { yog: 1, gan: 1, bas: 5 };
   },
   begin(name, bg, s) {
     if (this.mod !== 'serbest') return bas.call(this, name, bg, s); this.leaveScene(); S = newState(name, bg, s); S.mod = 'serbest'; S.ay = { ...AY0, ...this.ay }; S.tohum_ = rnd(1, 9999); S.hunger = 15; for (const [k, q] of [['su', 1], ['bez', 2]]) give(k, q); const at = BASLA[this.yer || 'ciftlik'].at(); G.enter('dunya', [...at]);
-    this.modal('İlk gün', [el('p', 'read', 'Sabah. Rüzgâr var, ses yok. Çantanda iki konserve, bir şişe su. Kimse seni aramıyor.'), el('div', 'ilk', '<p><b>Topla.</b> Ağacın, kayanın, çalının yanında dur ve ekrandaki düğmeye bas.</p><p><b>Kur.</b> Çekiç simgesiyle <kbd>V</kbd> ateş, çadır, sandık, duvar kurarsın.</p><p><b>Yağmala.</b> Evlerdeki her dolap açılır. Sessiz yürü, gizlen.</p><p><b>Hazırlan.</b> ' + (S.ay.bas ? `Her ${S.ay.bas} günde bir gece, saat 22.00\'de bir sürü iner.` : 'Baskınlar kapalı. Yine de geceleri dikkat et.') + '</p>')], el('button', 'btn main', 'Uyan', () => this.close()), 'small');
+    this.modal('İlk gün', [el('p', 'read', 'Sabah. Rüzgâr var, ses yok. Çantanda iki konserve, bir şişe su. Kimse seni aramıyor.'), el('div', 'ilk', '<p><b>Topla.</b> Ağacın, kayanın, çalının yanında dur ve ekrandaki düğmeye bas.</p><p><b>Kur.</b> Çekiç simgesiyle <kbd>V</kbd> ateş, çadır, sandık, duvar kurarsın.</p><p><b>Yağmala.</b> Evlerdeki her dolap açılır. Sessiz yürü, gizlen.</p><p><b>Dövüş.</b> Dünya durmaz. Düşmana dokun ya da <kbd>Boşluk</kbd> ile vur, <kbd>F</kbd> ile it, nefesin bitince geri çekil. Arkasından gelirsen çok daha ağır vurursun.</p><p><b>Hazırlan.</b> ' + (S.ay.bas ? `Her ${S.ay.bas} günde bir gece, saat 22.00\'de bir sürü iner.` : 'Baskınlar kapalı. Yine de geceleri dikkat et.') + '</p>')], el('button', 'btn main', 'Uyan', () => this.close()), 'small');
   },
 }); }
 
@@ -72,6 +72,7 @@ Object.assign(G, {
     const L = this.actors.filter(a => a.surude); if (!L.length && !s.bek.length) return this.suruBitir(1); if (S.hour >= 5 && S.hour < 21) return this.suruBitir(0);
     for (const a of L) {
       if (this.isPassive(a)) { FX.dust(a.x, a.y, 8, '#5a4a4a'); this.actors = this.actors.filter(q => q !== a); continue; }
+      if (a.hz > 0 || a.sers > 0 || (a.av && uzak(a, h) < 1.6 && arasiAcik(a, h))) continue;
       if (a.yorgun > 0) { if (!a.path.length) a.yorgun -= dt * 0.5; continue; } a.hx = a.tx; a.hy = a.ty; a.wander = 9; if (a.av && Math.hypot(a.x - h.x, a.y - h.y) < 12 && a.path.length) continue; if (a.path.length) continue;
       a.vk = (a.vk || 0) - dt; let b = null; const d0 = s.alan.d(a.tx, a.ty); for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) { const x = a.tx + i, y = a.ty + j, d = s.alan.d(x, y); if (d >= d0 || (i && j && (m.blocked(a.tx + i, a.ty) || m.blocked(a.tx, a.ty + j) || m.blocked(x, y)))) continue; if (!m.blocked(x, y) && this.actors.some(q => q !== a && q.surude && q.tx === x && q.ty === y)) continue; if (!b || d < b[0]) b = [d, x, y]; }
       if (b && !m.blocked(b[1], b[2])) { a.path = [{ x: b[1], y: b[2] }]; continue; } let e = b && m.o[b[2]][b[1]] && m.o[b[2]][b[1]].yapi; if (!e && d0 < 4) e = S.yapi.find(q => Math.hypot(q.x - a.x, q.y - a.y) < 1.8 && !['ates', 'kapan', 'tarla'].includes(q.k));

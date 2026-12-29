@@ -211,7 +211,7 @@ const G = {
     if (this.mode === 'combat') { for (const a of this.actors) this.stepActor(a, dt, 7); return; }
     if (this.mode !== 'explore' || UI.paused()) return;
     { const H = Math.floor(S.hour); pass(dt / 45); if (Math.floor(S.hour) !== H) { UI.hud(); this.see(); if (S.hunger >= 95) for (const m of S.party) m.hp = Math.max(3, m.hp - 2); } }
-    const h = this.hero(), sp = this.sneak ? 1.9 : 3.8;
+    const h = this.hero(), sp = (this.sneak ? 1.9 : 3.8) * (this.yvs || 1);
     const K = this.keys, a = K.jx !== undefined ? K.jx : (K.d ? 1 : 0) - (K.a ? 1 : 0), b = K.jx !== undefined ? K.jy : (K.s ? 1 : 0) - (K.w ? 1 : 0); let st;
     if (a || b) { this.intent = null; h.path = []; this.pan = { x: 0, y: 0 }; st = this.serbest(h, a + b, b - a, dt, sp); } else st = this.yuru(h, dt, sp);
     if (st === 'step') { this.trail.unshift({ x: h.x, y: h.y }); this.trail.length = Math.min(this.trail.length, 12); if (!this.sneak) { Snd.play('step'); const g = this.map.g[h.ty][h.tx]; if (['dirt', 'ash', 'field'].includes(g) && FX.rain < 0.3) FX.dust(h.x, h.y, 2); if (g === 'ford' || FX.rain > 0.5) FX.dust(h.x, h.y, 3, '#9fb8bb'); } }
@@ -362,7 +362,7 @@ const G = {
   drawActor(c, a) {
     const m = this.map, p = iso(a.x, a.y), k = Math.max(0.34, this.k[Math.round(a.y) * m.w + Math.round(a.x)]) * 1.1;
     if (C && C.active === a) { c.strokeStyle = a.side === 'party' ? '#e9b04c' : '#c8483c'; c.lineWidth = 2; c.beginPath(); c.ellipse(p.x, p.y, 20 + Math.sin(this.time * 5) * 1.5, 10, 0, 0, 7); c.stroke(); }
-    const o = { t: this.time + a.t0, adim: a.adimi, v: hash(a.hx || 0, a.hy || 0, 6) * 6 | 0, walk: a.walk, dir: a.dir, ang: a.ang, run: a.run, sit: a.sit, k, act: a.anim ? a.anim.type : '', q: a.anim ? a.anim.q : 0, atk: a.anim ? Math.sin(a.anim.q * Math.PI) : 0, ready: this.mode === 'combat' && a.unit, armor: a.m.look ? worn(a.m) : '', hurt: a.hurt > 0, down: a.down, sleep: a.sleep || (a.type === 'koro' && !S.flags.finalSavas), sneak: a.kind === 'party' && this.sneak && !C, weapon: a.m.weapon && a.kind !== 'npc' ? silahGor(a.m.weapon) : null };
+    const o = { t: this.time + a.t0, adim: a.adimi, v: hash(a.hx || 0, a.hy || 0, 6) * 6 | 0, walk: a.walk, dir: a.dir, ang: a.ang, run: a.run, sit: a.sit, k, act: a.anim ? a.anim.type : '', q: a.anim ? a.anim.q : 0, atk: a.anim ? Math.sin(a.anim.q * Math.PI) : 0, ready: (this.mode === 'combat' && a.unit) || a.hazir, armor: a.m.look ? worn(a.m) : '', hurt: a.hurt > 0, down: a.down, sleep: a.sleep || (a.type === 'koro' && !S.flags.finalSavas), sneak: a.kind === 'party' && this.sneak && !C, weapon: a.m.weapon && a.kind !== 'npc' ? silahGor(a.m.weapon) : null };
     if (a.m.hayvan) drawHayvan(c, p.x, p.y, a.type, o); else if (a.m.monster) drawSuskun(c, p.x, p.y, a.type, o); else { drawPerson(c, p.x, p.y, LOOKS[a.m.look], o); if (o.act === 'atk' && !Pix.golge) this.savrul(c, p, a, o.q); }
   },
   // Yakın dövüş silahının havada bıraktığı yay
@@ -395,7 +395,7 @@ const G = {
       if (!this.shown(a)) continue; const p = iso(a.x, a.y), big = a.type === 'koro' || a.type === 'ana' ? 46 : a.type === 'dev' ? 20 : 0;
       if (a.kind === 'npc' && (cheb(a, h) < 3 || (this.hover && this.hover.a === a))) T(a.m.n, p.x, p.y - 60, '#e8d3a0');
       if (this.mode === 'explore' && a.kind === 'foe') { if (a.av) T('!', p.x, p.y - 68 - big, '#ff6048', 26); else if (a.alert) { T('?', p.x, p.y - 66 - big, '#f0b24a', 22); c.fillStyle = 'rgba(6,9,12,.8)'; c.fillRect(p.x - 13, p.y - 62 - big, 26, 4); c.fillStyle = '#f0b24a'; c.fillRect(p.x - 12, p.y - 61 - big, 24 * Math.min(1, a.sus), 2); } else if (a.sleep && cheb(a, h) < 9) T('z', p.x + 8 + Math.sin(this.time * 2) * 2, p.y - 52, '#9aa8ac', 13); }
-      if (this.mode === 'combat' && a.unit && (a.m.hp < a.m.max || a.down || (C && C.active === a) || (this.hover && this.hover.a === a) || a.stun || a.guard)) {
+      if ((this.mode === 'combat' && a.unit && (a.m.hp < a.m.max || a.down || (C && C.active === a) || (this.hover && this.hover.a === a) || a.stun || a.guard)) || (this.mode === 'explore' && a.canT > 0)) {
         const w = 34, hp = clamp(a.m.hp / a.m.max, 0, 1), y = p.y - 64 - big; c.fillStyle = 'rgba(6,9,12,.85)'; c.fillRect(p.x - w / 2 - 1, y - 1, w + 2, 6); c.fillStyle = a.side === 'party' ? '#8aa565' : '#c04a3c'; c.fillRect(p.x - w / 2, y, w * hp, 4);
         const tag = a.down ? 'YERDE' : a.stun ? 'SAĞIR' : a.guard ? 'SİPER' : a.m.bleed ? 'KANAMA' : ''; if (tag) T(tag, p.x, y - 4, '#e8d3a0', 10);
       }

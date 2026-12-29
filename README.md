@@ -19,7 +19,8 @@ Elli yıldır kimse bağırmadı. Suskunlar sesle avlanıyor ve aldıkları insa
 | B | Şişe at |
 | V | Kamp kur: ateş, çadır, sandık, duvar, kapı, kapan, tarla |
 | I, J, K, M | Çanta, günlük, grup, harita |
-| Boşluk, R, F, T, Q | Dövüşte: sırayı bitir, doldur, dipçik, yatıştır, kaç |
+| Boşluk, F, R, G, H, T | Hayatta Kal dövüşü: vur, it, doldur, dipçik, yara sar, yatıştır |
+| Boşluk, R, F, T, Q | Sıra tabanlı dövüş: sırayı bitir, doldur, dipçik, yatıştır, kaç |
 
 Tasarım kararları `TASARIM.md` içinde. Kontrol: `node test/kontrol.js`
 

@@ -70,6 +70,12 @@
 - **Dünya (`js/mahalle.js`):** 320x320 kare. Vareth Şehri, Üst Mahalle, Liman, Karaağaç, Bağ Evleri ve diğerleri.
 - **Harita ekranı (`js/harita.js`):** Kuş bakışı, sürüklenir, yakınlaşır, işaret konur.
 
+## Altıncı sürüm: iki dövüş sistemi
+- **Hayatta Kal modunda gerçek zamanlı (`js/canli.js`):** Suskunlar ve hayvanlarla dövüşte dünya durmaz. Vuruş nefes harcar; düşman vurmadan önce kolunu kaldırır, itmek ya da geri adım atmak vuruşu boşa çıkarır. Fark etmeyene ve uyuyana gafil vuruş 2-4 kat. Aynı anda en çok iki düşman vurur.
+- **Sıra tabanlı kalanlar:** Hikâye modu, insanlar, bosslar, Yankılar ve Uğultu Kökleri.
+- **Yoldaşlar** kendiliğinden dövüşür, düşerse 40 saniye içinde yarası sarılmalı. Güveni 20'nin altındaki dövüşmez, 35'in altındaki ağır yaralanınca kaçabilir.
+- **Denge:** `test/canli.js` iki bot oynatır. Üç Suskun'a karşı durup vuran canının yarısından fazlasını kaybeder, itip çekilen neredeyse yarasız çıkar.
+
 ## Teknik
 Saf JavaScript ve Canvas; dış bağımlılık yok. Karakterler, binalar, araçlar ve sesler kodla üretilir. Eşya simgelerinin bir bölümü ile ana menü resmi ChatGPT ile üretilip piksele indirgenmiştir (`js/gorsel.js`).
 Oyunu açmak için `index.html` dosyasına çift tıkla.

@@ -31,7 +31,7 @@ Object.assign(G, {
       if (a.sus >= 1 && !a.av) { a.av = 1; a.path = []; Snd.play('fark'); this.text(a, '!', '#ff6a4a'); for (const b of this.actors) if (b !== a && b.kind === 'foe' && b.g === a.g && !b.sleep && cheb(a, b) < 10) { b.sus = Math.max(b.sus || 0, 0.9); b.iz = a.iz; } }
       if (a.av && a.sus < 0.45) { a.av = 0; a.path = []; a.sus = 0.4; if (!this.actors.some(b => b.kind === 'foe' && b.av)) { gainXp(6); usta('gizli', 4); UI.toast('İzini kaybettirdin', 'good'); } }
       a.alert = a.sus > 0.3; if (a.av) av++;
-      const w = a.m.weapon && esya(a.m.weapon), deg = insanMi(a) && w && !w.melee && see ? 5.5 : 1.6; if (a.av && d <= deg) { this.temas(a); return; }
+      const w = a.m.weapon && esya(a.m.weapon), deg = insanMi(a) && w && !w.melee && see ? 5.5 : 1.6; if (a.av && d <= deg && !canliMi(a)) { this.temas(a); return; }
     }
     if ((this.avda || 0) !== av) { this.avda = av; document.body.classList.toggle('kovala', av > 0); }
     if (sakli !== this.sakliydi) { this.sakliydi = sakli; UI.hud(); }
