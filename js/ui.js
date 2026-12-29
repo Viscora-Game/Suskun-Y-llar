@@ -47,6 +47,7 @@ const UI = {
     for (const id of ['bandaj', 'ilkyardim']) if (has(id)) add(id, ITEMS[id].n, healCost(u), S.inv[id], () => setMode(id), u.ap >= healCost(u), C.mode === id);
     { const g = u.m.weapon; if (g && g.dur > 0 && !esya(g).melee) add('yumruk2', u.yakin ? 'Yeniden ateş et (F)' : `${dipcik(g.id).n} ile vur (F)`, 0, '', yakinGec, true, u.yakin); }
     for (const id of ['sise', 'saat', 'molotof']) if (has(id)) add(id, ITEMS[id].n, 3, S.inv[id], () => setMode(id), u.ap >= 3, C.mode === id);
+    if (C.units.some(iknaOlur)) add('el', 'Yatıştır, konuş (T)', 4, '', () => setMode('sus'), u.ap >= 4, C.mode === 'sus'); if (has('sis')) add('sis', 'Sis Tüpü', 2, S.inv.sis, sisAt, u.ap >= 2); if (has('siringa')) add('siringa', 'Dürtü Şırıngası, +4 AP', 0, S.inv.siringa, siringaVur);
     add('kac', `Kaç, %${kacSans()} (Q)`, 4, '', kac, u.ap >= 4 && !kacNe()); add('siper', 'Siper al ve sırayı bitir', 0, '', () => endTurn(true)); add('bitir', 'Sırayı bitir (Boşluk)', 0, '', () => endTurn());
   },
   // Bilgi etiketi panelde değil, imlecin gösterdiği karede durur
@@ -64,7 +65,7 @@ const UI = {
     if (n.fx) n.fx();
     const w = val(n.w), text = val(n.t), opts = val(n.o).filter(o => !o.if || o.if());
     $('dlg').hidden = false; $('dlgName').textContent = w ? val(SPEAK[w]) : ''; if (w) { S.met[w] = 1; G.speaker = G.actors.find(a => a.m.look === w || a.type === w) || null; const h = G.hero(); if (G.speaker && h && G.speaker !== h) { G.face(h, G.speaker.x, G.speaker.y); if (!G.speaker.m.monster) G.face(G.speaker, h.x, h.y); } }
-    const cv = $('dlgFace'), look = w === 'yanki' ? echoLook('oyuncu') : w; cv.hidden = !w || (!LOOKS[look] && w !== 'jon' && w !== 'suskun'); if (!cv.hidden) portrait(cv, look, worn(member(look) || (G.speaker && G.speaker.kind === 'foe' ? G.speaker.m : null)));
+    const cv = $('dlgFace'), look = w === 'yanki' ? echoLook('oyuncu') : w; cv.hidden = !w || (!LOOKS[look] && !CANAVAR_P[look] && !['jon', 'suskun', 'cigirtkan', 'koro'].includes(w)); if (!cv.hidden) portrait(cv, look, worn(member(look) || (G.speaker && G.speaker.kind === 'foe' ? G.speaker.m : null)));
     $('dlgText').textContent = text; $('dlgText').className = w ? 'say' : ''; $('dlgText').scrollTop = 0; $('dice').hidden = true;
     const O = $('dlgOpts'); O.innerHTML = ''; this.opts = [];
     opts.forEach((o, i) => {

@@ -425,7 +425,7 @@ const G = {
       if (e.code === 'Escape') { if (this.atis) { this.atis = null; return UI.araclar(); } return $('modal').hidden && !UI.paused() && this.mode === 'explore' ? UI.menu() : UI.close(); }
       if (UI.paused()) { const n = +e.key; if (n) UI.pickOption(n - 1); return; }
       if (this.mode === 'explore') { if (e.code === 'KeyE') this.nearest(); if (e.code === 'KeyC') UI.toggleSneak(); if (e.code === 'KeyI') UI.bag(); if (e.code === 'KeyK') UI.people(); if (e.code === 'KeyJ') UI.journal(); if (e.code === 'KeyM') UI.world(); if (e.code === 'KeyB') this.atisMod(); }
-      else if (this.mode === 'combat') { if (e.code === 'Space') { e.preventDefault(); endTurn(); } if (e.code === 'KeyR') doReload(); if (e.code === 'KeyF') yakinGec(); if (e.code === 'KeyQ') kac(); }
+      else if (this.mode === 'combat') { if (e.code === 'Space') { e.preventDefault(); endTurn(); } if (e.code === 'KeyR') doReload(); if (e.code === 'KeyF') yakinGec(); if (e.code === 'KeyT' && C && C.input && !C.busy && C.units.some(iknaOlur)) { C.mode = C.mode === 'sus' ? null : 'sus'; C.sel = null; UI.combat(); } if (e.code === 'KeyQ') kac(); }
     });
     addEventListener('contextmenu', e => { if (e.target === cv) e.preventDefault(); }); addEventListener('keyup', e => { if (code[e.code]) this.keys[code[e.code]] = 0; }); addEventListener('blur', () => { this.keys = {}; });
     let last = performance.now(); const loop = t => { const dt = Math.min(0.05, (t - last) / 1000); last = t; requestAnimationFrame(loop); this.update(dt); this.render(); }; requestAnimationFrame(loop);

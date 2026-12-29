@@ -68,7 +68,7 @@ function esya(g) {
   if (!g) return null; const b = g.own || ITEMS[g.id]; if (g.own || (!g.q && !g.lv)) return b; const key = g.id + (g.q || 0) + (g.lv || 0) + (g.ek || ''); let r = gearCache.get(key); if (r) return r;
   r = { ...b }; const lv = g.lv || 0, E = (g.ek || []).map(k => EKLER[k]), sum = k => E.reduce((a, e) => a + (e[k] || 0), 0);
   if (b.type === 'weapon') { const k = NADIR[g.q || 0].k * (1 + lv * 0.13); r.dmg = b.dmg.map(v => Math.round(v * k) + sum('dmg')); r.ap = Math.max(2, b.ap + sum('ap')); r.isabet = sum('isabet') + (lv >= 3 ? 5 : 0) + (lv >= 5 ? 5 : 0); r.kan = (b.kan || 0) + sum('kan'); r.avci = sum('avci'); r.insan = sum('insan'); r.can = sum('can'); if (sum('boguk')) r.noise = Math.round(b.noise / 2); r.yanki = lv >= 6; }
-  else { r.def = b.def + Math.floor((g.q || 0) / 2 + lv * 0.6) + sum('def'); r.hp = sum('hp') + lv; r.ses = (b.ses || 1) * E.reduce((a, e) => a * (e.ses || 1), 1); r.yuk = sum('yuk'); r.kac = sum('kac'); }
+  else { r.def = b.def + Math.floor((g.q || 0) / 2 + lv * 0.6) + sum('def'); r.hp = sum('hp') + lv; r.ses = (b.ses || 1) * E.reduce((a, e) => a * (e.ses || 1), 1); r.yuk = sum('yuk'); r.kac = (b.kac || 0) + sum('kac'); }
   r.lv = lv; gearCache.set(key, r); return r;
 }
 const gearName = g => `${g.ek && g.ek.length ? EKLER[g.ek[0]].n + ' ' : g.q ? NADIR[g.q].n + ' ' : ''}${ITEMS[g.id].n}${g.lv ? ' +' + g.lv : ''}`;

@@ -246,7 +246,7 @@ const MAPS = {
     for (const [x, y, n, L] of [[112, 24, 'Avcı sandığı', [['ok', 6], ['bicak', 1]]], [70, 112, 'Gömülü teneke', [['mermi', 6], ['barut', 1]]], [12, 46, 'Yıkık kümes', [['konserve', 2]]], [104, 112, 'Balıkçı sandığı', [['bandaj', 2], ['sise', 2]]], [176, 84, 'Düşmüş çanta', [['ilkyardim', 1], ['mermi', 5]]], [172, 16, 'Mühimmat kutusu', [['mermi', 10]]]]) m.clear(x, y, 1).box(x, y, 'crate', n, L);
     for (let i = 0; i < 9; i++) { const x = 49 + i * 7, y = Math.round([62, 58, 55, 50, 50, 49, 50, 51, 51][i]); if (!m.o[y][x] && m.g[y][x] === 'grass') m.put(x, y, 'pole'); }
 
-    bolgeler(m, f); esyala(m);
+    bolgeler(m, f); vadi(m, f); esyala(m);
     // ---- BİTKİ ÖRTÜSÜ ----
     for (const n of m.npcs) m.clear(n.x, n.y, 1); for (const n of m.foes) m.clear(n.x, n.y, 1);
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {

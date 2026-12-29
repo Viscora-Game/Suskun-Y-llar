@@ -44,10 +44,11 @@ Object.assign(UI, {
     const d = el('div', 'detail'), takili = ['weapon', ...GIYSI].includes(this.pickI), e = takili ? m[this.pickI] && { key: this.pickI, id: m[this.pickI].id, g: m[this.pickI], worn: 1 } : L.find(e => e.key === this.pickI);
     if (e) {
       const it = ITEMS[e.id], B = el('div', 'acts'), k = yer(e.id); d.append(this.detay(e.id, e.g, e.g && !e.worn ? m[k] : null), B); const add = (t, f, c = 'btn main') => B.append(el('button', c, t, f));
+      if (e.g && it.melee && e.g.dur < 100 && has('bileme')) add('Bile (1 Bileği Taşı)', () => { take('bileme'); e.g.dur = Math.min(100, e.g.dur + 40); Snd.play('orsu'); again(); });
       if (e.worn) add('Çıkar', () => { S.gear.push(e.g); m[e.key] = null; this.pickI = null; again(); }, 'btn');
       else {
         if (e.g) add('Kuşan', () => { S.gear.splice(e.i, 1); if (m[k]) S.gear.push(m[k]); m[k] = e.g; this.pickI = k; Snd.play('loot'); again(); });
-        if (it.type === 'food') add('Ye', () => { take(e.id); S.hunger = Math.max(0, S.hunger - it.food); again(); }); if (it.type === 'use' && m.hp < m.max) add('Kullan', () => { take(e.id); m.hp = Math.min(m.max, m.hp + it.heal); again(); });
+        if (it.type === 'food') add('Ye', () => { take(e.id); S.hunger = Math.max(0, S.hunger - it.food); if (it.yor) S.fatigue = Math.max(0, S.fatigue - it.yor); again(); }); if (it.type === 'use' && it.heal && m.hp < m.max) add('Kullan', () => { take(e.id); m.hp = Math.min(m.max, m.hp + it.heal); again(); });
         if (it.type !== 'key') add('At', () => { if (e.g) { S.gear.splice(e.i, 1); this.pickI = null; } else take(e.id); again(); }, 'btn');
       }
     } else d.append(el('small', '', 'Bir eşya seç. Kuşandığın her parça karakterinin üstünde görünür.'));
@@ -111,7 +112,7 @@ Object.assign(UI, {
     for (const m of S.party.slice(1)) k(m, 'Kampta kal', () => { S.party.splice(S.party.indexOf(m), 1); S.kamp.push(m); }); for (const m of S.kamp) k(m, 'Yanıma gel', () => { S.kamp.splice(S.kamp.indexOf(m), 1); S.party.push(m); }, S.party.length < EKIP); this.modal('Yoldaşlar', body, null, 'orta');
   },
   rest() {
-    const n = Math.ceil(S.party.length / 2), Y = ['konserve', 'sebze', 'et'], var_ = Y.reduce((a, k) => a + (S.inv[k] || 0), 0), ok = var_ >= n, evde = G.place === 'kamp', f = [el('button', 'btn main', 'Ateşin başına otur', async () => {
+    const n = Math.ceil(S.party.length / 2), Y = ['ekmek', 'konserve', 'sebze', 'et'], var_ = Y.reduce((a, k) => a + (S.inv[k] || 0), 0), ok = var_ >= n, evde = G.place === 'kamp', f = [el('button', 'btn main', 'Ateşin başına otur', async () => {
       this.close(); const ev = nextNight(); if (ev) { S.events.push(ev); await this.dlg(ev); }
       this.veil(true); await sleep(1400); pass(8); if (ok) { let q = n; for (const k of Y) while (q && has(k)) { take(k); q--; } S.hunger = Math.max(0, S.hunger - 60); } else trustAll(-5); S.fatigue = 0; for (const m of S.party) m.hp = Math.min(m.max, m.hp + Math.ceil(m.max * (evde && S.kampLv.revir ? 1 : 0.5))); if (evde) for (const m of S.kamp || []) m.hp = m.max;
       G.see(true); this.hud(); save(); await sleep(300); this.veil(false); this.toast('Dinlendiniz', 'good');
@@ -132,16 +133,16 @@ Object.assign(UI, {
 
   // ---------- DURAKLAT, AYAR, YARDIM ----------
   menu() {
-    const L = el('div', 'dikey'), b = (t, f, c = 'btn') => L.append(el('button', c, t, f)); b('Oyuna dön', () => this.close(), 'btn main'); b('Kaydet', () => { save(); this.toast('Kaydedildi', 'good'); }); b('Ayarlar', () => this.ayarlar(() => this.menu())); b('Nasıl oynanır', () => this.yardim(() => this.menu())); b('Ana menüye dön', () => { save(); location.reload(); });
+    const L = el('div', 'dikey'), b = (t, f, c = 'btn') => L.append(el('button', c, t, f)); b('Oyuna dön', () => this.close(), 'btn main'); b('Kaydet', () => { save(); this.toast('Kaydedildi', 'good'); }); b('Kayıt yuvaları', () => this.yuvalar()); b('Ayarlar', () => this.ayarlar(() => this.menu())); b('Nasıl oynanır', () => this.yardim(() => this.menu())); b('Ana menüye dön', () => { save(); location.reload(); });
     this.modal('Mola', [el('p', 'role', `${esc(S.name)}, seviye ${S.level}. ${S.day}. gün. ${S.pos ? WORLD[G.place] ? WORLD[G.place].n : 'Yolda' : ''}`), L], null, 'small');
   },
   ayarlar(geri) {
     const b = [], sec = (n, k, o) => { const d = el('div', 'ayar', `<b>${n}</b>`), g = el('div', 'secim'); for (const [t, v] of o) g.append(el('button', 'btn' + (AYAR[k] === v ? ' on' : ''), t, () => { AYAR[k] = v; ayarla(); this.ayarlar(geri); })); d.append(g); b.push(d); };
-    sec('Ses', 'ses', [['Kapalı', 0], ['Kısık', 0.4], ['Orta', 0.7], ['Tam', 1]]); sec('Yazı boyu', 'yazi', [['Küçük', 0.9], ['Normal', 1], ['Büyük', 1.15], ['Çok büyük', 1.3]]); sec('Tuşlar', 'sol', [['Sağ el', 0], ['Sol el', 1]]); sec('Yürüme çubuğu (dokunmatik)', 'cubuk', [['Açık', 1], ['Kapalı', 0]]); sec('Ekran sarsıntısı', 'sars', [['Açık', 1], ['Az', 0.35], ['Kapalı', 0]]);
+    sec('Ses', 'ses', [['Kapalı', 0], ['Kısık', 0.4], ['Orta', 0.7], ['Tam', 1]]); sec('Yazı boyu', 'yazi', [['Küçük', 0.9], ['Normal', 1], ['Büyük', 1.15], ['Çok büyük', 1.3]]); sec('Tuşlar', 'sol', [['Sağ el', 0], ['Sol el', 1]]); sec('Yürüme çubuğu (dokunmatik)', 'cubuk', [['Açık', 1], ['Kapalı', 0]]); sec('Düşmana dokununca', 'sor', [['Ne yapacağımı sor', 1], ['Hemen saldır', 0]]); sec('Ekran sarsıntısı', 'sars', [['Açık', 1], ['Az', 0.35], ['Kapalı', 0]]);
     this.modal('Ayarlar', b, el('button', 'btn main', 'Tamam', () => geri ? geri() : this.close()), 'orta');
   },
   yardim(geri) {
-    this.modal('Nasıl oynanır', el('div', 'help', `<h3>Yürümek ve bakmak</h3><p>Dokun ya da tıkla: oraya yürürsün. İki parmakla ya da tekerle yakınlaştır. Bir şeyin yanındayken ekranda ne yapabileceğin yazar.</p><p class="tuslar"><kbd>WASD</kbd> yürü <kbd>E</kbd> etkileşim <kbd>C</kbd> gizlen <kbd>B</kbd> şişe at <kbd>I</kbd> çanta <kbd>J</kbd> günlük <kbd>M</kbd> harita <kbd>K</kbd> grup <kbd>Esc</kbd> mola</p><h3>Dövüşmek zorunda değilsin</h3><p>Soru işareti: biri bir şey duydu. Ünlem: seni gördü ve geliyor. Çalıya çömel, bir şişe at ya da koş. İnsanlarla kavgadan önce konuşabilirsin.</p><h3>Dövüş</h3><p>Mavi alana yürürsün, düşmana dokunmak saldırır. Dokunmatikte ikinci dokunuş onaylar. Yumruk simgesi ateşli silahla vurmanı sağlar, koşan adam kaçmayı dener.</p><p class="tuslar"><kbd>Boşluk</kbd> sırayı bitir <kbd>R</kbd> doldur <kbd>F</kbd> dipçik <kbd>Q</kbd> kaç</p><h3>Güçlenmek</h3><p>Uğultu Köklerini sök, panodan iş al, demirhanede ekipmanını +6'ya kadar döv. Ne yaparsan onda ustalaşırsın. Hikâye bunların hiçbirini şart koşmaz.</p><h3>Kayıt</h3><p>Oyun keşif sırasında kendiliğinden kaydedilir.</p>`), el('button', 'btn main', 'Tamam', () => geri ? geri() : this.close()), 'orta');
+    this.modal('Nasıl oynanır', el('div', 'help', `<h3>Yürümek ve bakmak</h3><p>Dokun ya da tıkla: oraya yürürsün. İki parmakla ya da tekerle yakınlaştır. Bir şeyin yanındayken ekranda ne yapabileceğin yazar.</p><p class="tuslar"><kbd>WASD</kbd> yürü <kbd>E</kbd> etkileşim <kbd>C</kbd> gizlen <kbd>B</kbd> şişe at <kbd>I</kbd> çanta <kbd>J</kbd> günlük <kbd>M</kbd> harita <kbd>K</kbd> grup <kbd>Esc</kbd> mola</p><h3>Dövüşmek zorunda değilsin</h3><p>Bir Suskun\'a dokun: tekrarladığı cümleye cevap verebilir, hayvana et atabilirsin. Dövüş başladıysa el simgesi (<kbd>T</kbd>) aynı işi yapar. Eski seslerin her birinin de savaşsız bir yolu var; ipuçları kayıtlarda.</p><p>Soru işareti: biri bir şey duydu. Ünlem: seni gördü ve geliyor. Çalıya çömel, bir şişe at ya da koş. İnsanlarla kavgadan önce konuşabilirsin.</p><h3>Dövüş</h3><p>Mavi alana yürürsün, düşmana dokunmak saldırır. Dokunmatikte ikinci dokunuş onaylar. Yumruk simgesi ateşli silahla vurmanı sağlar, koşan adam kaçmayı dener.</p><p class="tuslar"><kbd>Boşluk</kbd> sırayı bitir <kbd>R</kbd> doldur <kbd>F</kbd> dipçik <kbd>Q</kbd> kaç</p><h3>Güçlenmek</h3><p>Uğultu Köklerini sök, panodan iş al, demirhanede ekipmanını +6'ya kadar döv. Ne yaparsan onda ustalaşırsın. Hikâye bunların hiçbirini şart koşmaz.</p><h3>Kayıt</h3><p>Oyun keşif sırasında kendiliğinden kaydedilir.</p>`), el('button', 'btn main', 'Tamam', () => geri ? geri() : this.close()), 'orta');
   },
 
   // ---------- ANA MENÜ ----------
@@ -181,6 +182,11 @@ ending = id => {
 };
 // Son perdede yanında kalan her yoldaşın kendi sonu: [güven 75 ve üstü, altı]
 const EPILOG = {
+  tarin: ['Tarin artık çitin değil, yolun bekçisi. Çocuklar ondan ormanı soruyor.', 'Tarin çitine döndü. Kapıyı açık bırakıyor.'],
+  oska: ['Oska borcunu bir kez daha ödedi: pazarda çocuklara düşmeyi öğretiyor.', 'Oska yine dövüşüyor. Bu kez kendi için, diyor.'],
+  selka: ['Selka\'nın otları vadinin her yolunda büyüyor. Kimin diktiğini soran yok.', 'Selka yola devam etti. Çantanda senin için bıraktığı bir demet uyku otu var.'],
+  varn: ['Varn makasa döndü. İlk tren geçerken selam verdi. Tren düdük çaldı.', 'Varn lambasını sana bıraktı. Yerini kimseye söylemedi.'],
+  lume: ['Lume artık yüksek sesle gülüyor. İlk duyduğunda kendisi de korktu.', 'Lume bir gece sessizce gitti. Kapıyı kapatırken çıkardığı ses, bilerek çıkarılmıştı.'],
   toren: ['Toren, Aşağı Dere\'deki on dört mezara bakıyor. Bir sabah Rüya ona kürek değil, çay uzattı.', 'Toren bir sabah palasını masana bırakıp gitti. Yanındaki notta tek kelime vardı: "Ödeştik."'],
   mira: ['Mira, vadinin ilk okulunu açtı. İlk ders: yara nasıl temizlenir. İkinci ders: ninni nasıl söylenir.', 'Mira yeniden yola çıktı. Uğradığı herkese seni soruyor, ama önce yaralarına bakıyor.'],
   kesh: ['Kesh yakalanmadan geçirdiği yılların hepsini sana anlattı. Yarısı yalandı. Kalmayı seçtiği kısım değildi.', 'Kesh bir gece kayboldu. Çantandan hiçbir şey eksik değildi. Bir şey fazlaydı: eski bir anahtar.'],
