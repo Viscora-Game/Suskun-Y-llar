@@ -12,7 +12,7 @@ Elli yıldır kimse bağırmadı. Suskunlar sesle avlanıyor ve aldıkları insa
 <img src="img/telefon.jpg" width="260" alt="Telefonda dövüş düğmeleri"> <img src="img/arac.jpg" width="260" alt="Telefonda motosiklet sürüşü">
 
 ## Oynamak
-`index.html` dosyasını tarayıcıda aç. Bilgisayarda fare ve klavye, telefonda dokunma ve yürüme çubuğu ile oynanır.
+**[Tarayıcıda hemen oyna](https://viscora-game.github.io/Suskun-Y-llar/)** ya da depoyu indirip `index.html` dosyasını aç. Bilgisayarda fare ve klavye, telefonda dokunma ve yürüme çubuğu ile oynanır.
 
 | Tuş | İş |
 |---|---|
