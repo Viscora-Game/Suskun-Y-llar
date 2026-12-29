@@ -114,7 +114,7 @@ const SU_KARE = 8, SuK = { m: new Map(), son: 0 };
   const tuval = (w, h, fn) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); fn((x, y, W, H, col) => { g.fillStyle = col; g.fillRect(x, y, W, H); }); return `url(${c.toDataURL()})`; }, kok = document.documentElement.style;
   const cerceve = (N, dis, ust, ana, alt, ic, perc) => tuval(N, N, P => {
     P(0, 0, N, N, dis); P(1, 1, N - 2, N - 2, ana); P(1, 1, N - 2, 1, ust); P(1, 1, 1, N - 2, ust); P(1, N - 2, N - 2, 1, alt); P(N - 2, 1, 1, N - 2, alt); P(5, 5, N - 10, N - 10, alt); P(6, 6, N - 12, N - 12, dis); g0(P, N, dis);
-    if (perc) for (const [x, y] of [[3, 3], [N - 5, 3], [3, N - 5], [N - 5, N - 5]]) { P(x, y, 2, 2, ust); P(x + 1, y + 1, 1, 1, dis); } for (let i = 0; i < 14; i++) { const q = 6 + hash(i, 4) * (N - 13) | 0, z = 2 + hash(i, 7) * 3 | 0; P(q, i & 1 ? z : N - 1 - z, 1 + (i % 3), 1, i % 4 ? alt : '#6b4329'); }
+    if (perc) for (const [x, y] of [[3, 3], [N - 5, 3], [3, N - 5], [N - 5, N - 5]]) { P(x, y, 2, 2, ust); P(x + 1, y + 1, 1, 1, dis); }
   });
   const g0 = (P, N, dis) => { P(0, 0, 1, 1, dis); };
   const tus = (dis, ust, ana, alt) => tuval(12, 12, P => { P(1, 0, 10, 12, dis); P(0, 1, 12, 10, dis); P(1, 1, 10, 10, ana); P(1, 1, 10, 1, ust); P(1, 1, 1, 9, ust); P(1, 9, 10, 2, alt); });
@@ -122,4 +122,4 @@ const SU_KARE = 8, SuK = { m: new Map(), son: 0 };
   kok.setProperty('--doku', tuval(96, 96, P => { P(0, 0, 96, 96, '#1a1e1b'); for (let i = 0; i < 700; i++) { const x = hash(i, 1) * 96 | 0, y = hash(i, 2) * 96 | 0, h = hash(i, 3); P(x, y, h > 0.94 ? 3 : 1, 1, h > 0.94 ? '#232822' : h > 0.5 ? '#1d221e' : '#171b18'); } }));
 }
 // Sekmelere simge
-{ const j0 = UI.journal, SMG = { Görevler: 'defter', Rehber: 'grup', Topluluklar: 'pul', Bilgiler: 'goz', Kayıtlar: 'not' }; UI.journal = function (t) { j0.call(this, t); for (const x of $('mBody').querySelectorAll('.jtabs .jt')) { const id = SMG[x.textContent.trim()]; if (id && (ICONS[id] || GORSEL.sira.includes(id))) x.prepend(iconCanvas(id)); } }; }
+{ const j0 = UI.journal, SMG = { Görevler: 'defter', Rehber: 'grup', Topluluklar: 'pul', Bilgiler: 'gizlen', Kayıtlar: 'harita' }; UI.journal = function (t) { j0.call(this, t); for (const x of $('mBody').querySelectorAll('.jtabs .jt')) { const id = SMG[x.textContent.trim()]; if (id && (ICONS[id] || GORSEL.sira.includes(id))) x.prepend(iconCanvas(id)); } }; }

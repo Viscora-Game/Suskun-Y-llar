@@ -21,3 +21,5 @@ Elli yıldır kimse bağırmadı. Suskunlar sesle avlanıyor ve aldıkları insa
 | Boşluk, R, F, T, Q | Dövüşte: sırayı bitir, doldur, dipçik, yatıştır, kaç |
 
 Tasarım kararları `TASARIM.md` içinde. Kontrol: `node test/kontrol.js`
+
+`test/baris.js` savaşsız yolları dener: tarayıcı konsolunda dosyayı yükleyip `await barisTest()` yaz.
