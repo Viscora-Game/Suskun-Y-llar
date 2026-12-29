@@ -193,7 +193,7 @@ function die(u) {
     for (const k of ['weapon', ...GIYSI]) if (u.m[k]) items.push([u.m[k].id, 1, u.m[k]]);
     if (!u.traitor) { leave(u.id, 'oldu'); UI.banner(`${u.m.n} öldü`); Snd.play('bad'); trustAll(-3); }
   }
-  w.bodies.push({ x: u.tx, y: u.ty, mon: u.m.monster ? u.type : 0, hay: u.m.hayvan ? u.type : 0, look: u.m.look, items }); UI.hud();
+  w.bodies.push({ x: u.tx, y: u.ty, mon: u.m.monster ? u.type : 0, hay: u.m.hayvan ? u.type : 0, look: u.m.look, v: u.gv, items }); UI.hud();
 }
 
 async function reinforce() {

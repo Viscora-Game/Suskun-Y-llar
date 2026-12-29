@@ -76,6 +76,12 @@
 - **Yoldaşlar** kendiliğinden dövüşür, düşerse 40 saniye içinde yarası sarılmalı. Güveni 20'nin altındaki dövüşmez, 35'in altındaki ağır yaralanınca kaçabilir.
 - **Denge:** `test/canli.js` iki bot oynatır. Üç Suskun'a karşı durup vuran canının yarısından fazlasını kaybeder, itip çekilen neredeyse yarasız çıkar.
 
+## Yedinci sürüm: yaşayan dünya, kokan ölüler
+- **Rastgele insanlar (`js/yasam.js`):** Her gün yeniden kurulur. Pazar 14, Gar 10, Cam Bahçe 9, Son Ocak 7, Rıhtım 5 kişi. Yollarda en çok 5 yolcu, ıssız yerde en çok 1. Gece yerleşimler seyrelir, yollar boşalır. Gezer, laflar, düşmandan kaçar; bazen haritana bilmediğin bir yeri işlerler.
+- **Leş kokusu (yalnız Hayatta Kal):** Ceset 6 saat sonra kokar, 24 saatte en ağır hâline gelir, 6 günde biter. Yakındaki Suskun ve yırtıcılar kokuya yürür, uzun kalırsa yenileri gelir, kampın yanındaki cesetler sürüyü en çok 5 kişi büyütür.
+- **Gömme (iki modda da):** Üstü aranmış cesedin yanında durulur. Kürekle 3,6 saniye, elle 9 saniye. 2 metre içindekiler tek mezara girer. Yerleşimlerde ölüyü yerleşimliler kaldırır.
+- **Canavar biçimleri (`js/bicim.js`):** On farklı Suskun, dört ayak koşan Koşucu, çenesi yarık Çığırtkan, soluk Tüküren, bozulmuş insan bosslar, paltolu Karst. `test/canavarlar.js` hepsini tek sayfaya dizer.
+
 ## Teknik
 Saf JavaScript ve Canvas; dış bağımlılık yok. Karakterler, binalar, araçlar ve sesler kodla üretilir. Eşya simgelerinin bir bölümü ile ana menü resmi ChatGPT ile üretilip piksele indirgenmiştir (`js/gorsel.js`).
 Oyunu açmak için `index.html` dosyasına çift tıkla.

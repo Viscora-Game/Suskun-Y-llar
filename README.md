@@ -22,6 +22,8 @@ Elli yıldır kimse bağırmadı. Suskunlar sesle avlanıyor ve aldıkları insa
 | Boşluk, F, R, G, H, T | Hayatta Kal dövüşü: vur, it, doldur, dipçik, yara sar, yatıştır |
 | Boşluk, R, F, T, Q | Sıra tabanlı dövüş: sırayı bitir, doldur, dipçik, yatıştır, kaç |
 
+Hayatta Kal modunda cesetleri göm: kokuları yaratıkları çeker.
+
 Tasarım kararları `TASARIM.md` içinde. Kontrol: `node test/kontrol.js`
 
 `test/baris.js` savaşsız yolları dener: tarayıcı konsolunda dosyayı yükleyip `await barisTest()` yaz.
