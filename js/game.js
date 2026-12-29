@@ -332,7 +332,7 @@ const G = {
     for (const b of this.bodies) { if (Math.abs(b.x - h.x) > 26 || Math.abs(b.y - h.y) > 26) continue; const k = this.k[b.y * m.w + b.x]; if (k > 0.02) { const p = iso(b.x, b.y); drawCorpse(c, p.x, p.y, b, k); } }
     for (const r of m.rooms) if (!r.open && r.a > 0.02 && r.k > 0.02 && Math.abs(r.x - h.x) < 50 && Math.abs(r.y - h.y) < 50) for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) { const X = (x - y) * 32, Y = (x + y) * 16; if (Math.abs(X - cx) < vx + 40 && Y > y0 && Y < y1 + 80) L.push({ d: x + y + 0.5, r, x, y, X, Y }); }
     for (const a of this.actors) if (Math.abs(a.x - h.x) < 26 && Math.abs(a.y - h.y) < 26 && this.shown(a)) L.push({ d: a.x + a.y + 0.15, a });
-    L.sort((a, b) => a.d - b.d); const near = m.rooms.filter(r => r.in);
+    L.sort((a, b) => a.d - b.d); if (this.golgeler) this.golgeler(c, L); const canli = L.filter(i => i.a).map(i => ({ ...iso(i.a.x, i.a.y), d: i.d })); const near = m.rooms.filter(r => r.in);
     for (const i of L) {
       if (i.r) { c.globalAlpha = i.r.a; drawRoofTile(c, i.X, i.Y, i.r, i.r.k, i.x, i.y); c.globalAlpha = 1; }
       else if (i.a) this.drawActor(c, i.a);
@@ -340,7 +340,7 @@ const G = {
         const o = i.o, dx = o.x - h.x, dy = o.y - h.y, front = dx > -0.6 && dy > -0.6 && dx + dy > 0.4 && dx + dy < 6 && Math.abs(dx - dy) < 3.4;
         const wall = o.t === 'wall' || o.t === 'window' || o.t === 'door' || o.t === 'palisade', inRoom = wall && near.some(r => (o.y === r.y + r.h - 1 && o.x >= r.x && o.x < r.x + r.w) || (o.x === r.x + r.w - 1 && o.y >= r.y && o.y < r.y + r.h));
         const low = wall && (fight || front || inRoom); if (!wall && (front || (fight && ['tree', 'tent', 'parcab', 'bus', 'vagon', 'lokomotif', 'kamyon', 'karavan', 'konteyner', 'silo', 'tower'].includes(o.t))) && ['tree', 'tank', 'tent', 'shelf', 'books', 'locker', 'fridge', 'parcab', 'rock', 'tower', 'radio', 'silo', 'kok', 'heykel', 'bus', 'vagon', 'lokomotif', 'kamyon', 'karavan', 'konteyner'].includes(o.t)) c.globalAlpha = 0.42;
-        drawObj(c, o, i.X, i.Y, i.k, this.time, low); c.globalAlpha = 1;
+        if (c.globalAlpha === 1 && this.orter && this.orter(o, i.X, i.Y, canli)) c.globalAlpha = 0.5; drawObj(c, o, i.X, i.Y, i.k, this.time, low); c.globalAlpha = 1;
       }
     }
     FX.draw(c, false);

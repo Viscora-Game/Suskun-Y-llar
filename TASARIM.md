@@ -56,6 +56,12 @@
 - **Kamp:** Demirhane, bahçe, revir, telsiz, duvar kurulur ve büyütülür. İş panoları dört yerleşimde durur.
 - **Zorluk kademesi:** Bölgeler 0-3 arası kademelidir. Yüksek kademe canavarlar zırh deler.
 
+## Dördüncü sürüm: konuşan vadi
+- **Dövüşmeden çözmek:** Suskun'a cevap, hayvana et, dövüş içinde yatıştırma (T). Hikâye dövüşlerinin de barışçıl yolu var; final hariç.
+- **Altı boss:** Kör Usta, Dipteki, Son Şoför, Yüzsüz, Koca Yaralı, Ana Koro. Her birinin kendi hamlesi ve savaşsız yolu var.
+- **Boş kalan yer:** Yoldaş kaybedilince beş adaydan biri bulunur; her kayıp için bir kişi.
+- **Görünüm (`js/gorunum.js`):** seçilir yüzler, tür siluetleri, yön gölgesi, canlı su, panel çerçeveleri. Davranış `js/baris.js`, hikâye `js/vadi.js`.
+
 ## Teknik
 Saf JavaScript ve Canvas; dış bağımlılık yok. Karakterler, binalar, araçlar ve sesler kodla üretilir. Eşya simgelerinin bir bölümü ile ana menü resmi ChatGPT ile üretilip piksele indirgenmiştir (`js/gorsel.js`).
 Oyunu açmak için `index.html` dosyasına çift tıkla.

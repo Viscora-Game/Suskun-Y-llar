@@ -18,6 +18,6 @@ Elli yıldır kimse bağırmadı. Suskunlar sesle avlanıyor ve aldıkları insa
 | C | Gizlen |
 | B | Şişe at |
 | I, J, K, M | Çanta, günlük, grup, harita |
-| Boşluk, R, F, Q | Dövüşte: sırayı bitir, doldur, dipçik, kaç |
+| Boşluk, R, F, T, Q | Dövüşte: sırayı bitir, doldur, dipçik, yatıştır, kaç |
 
 Tasarım kararları `TASARIM.md` içinde. Kontrol: `node test/kontrol.js`

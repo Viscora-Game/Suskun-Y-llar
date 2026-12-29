@@ -23,7 +23,7 @@ const PAL = Object.fromEntries(Object.entries({
   ash: ['#24221f', '#2f2c28', '#3a3631', '#46413a', '#544d44', '#645b50'],
   carpet: ['#4a2525', '#572c2a', '#653431', '#713c37', '#7d4640', '#8a524a'],
   ray: ['#54432f', '#625038', '#715d42', '#806a4b', '#8f7858', '#9d8765'],
-  water: ['#17292f', '#1c343a', '#224047', '#294d53', '#335c60', '#44706f'],
+  water: ['#10262f', '#16343f', '#1d4450', '#285761', '#386c70', '#558782'],
   ford: ['#3a5452', '#466260', '#54706a', '#627c72', '#728878', '#879680'],
 }).map(([k, v]) => [k, v.map(rgb)]));
 const HARD = { ray: 1, wood: 1, tile: 1, concrete: 1, carpet: 1 };
@@ -66,7 +66,7 @@ const Ground = {
       case 'wood': { const a = Math.floor(ty * 4), w = ((ty * 4) % 1 + 1) % 1, s = tx * 0.5 + hash(a, 7) * 3, e = ((s % 1) + 1) % 1; v = 0.48 + (hash(a, Math.floor(s)) - 0.5) * 0.45 + (vnoise(tx * 2, ty * 26) - 0.5) * 0.35; if (w < 0.14 || e < 0.02) v = 0; break; }
       case 'carpet': { v = 0.5 + (fbm(tx, ty) - 0.5) * 0.6 + (r - 0.5) * 0.14; break; }
       case 'field': { const w = ((ty * 2) % 1 + 1) % 1; v = 0.3 + Math.abs(w - 0.5) * 0.9 + (fine - 0.5) * 0.35; if (w > 0.4 && w < 0.6 && hash(px, py >> 2, 5) > 0.93) { out[0] = 158; out[1] = 136; out[2] = 74; return; } break; }
-      case 'water': case 'ford': v = fbm(tx * 0.5, ty * 1.2) * 0.8 + (fine - 0.5) * 0.12; if (edge) { P = PAL.dirt; v = 0.05 + fine * 0.2; } if (t === 'ford' && fine > 0.74) { P = PAL.concrete; v = 0.35 + r * 0.2; } break;
+      case 'water': case 'ford': { let u = 3; for (let q = 1; q < 4 && u === 3; q++) for (const [a, b] of [[q, 0], [-q, 0], [0, q], [0, -q]]) if (m.in(ix + a, iy + b) && m.g[iy + b][ix + a] !== 'water') { u = q - 1; break; } v = fbm(tx * 0.5, ty * 1.2) * 0.62 + (fine - 0.5) * 0.1 + 0.3 - u * 0.13; } if (edge) { P = PAL.dirt; v = 0.05 + fine * 0.2; } if (t === 'ford' && fine > 0.74) { P = PAL.concrete; v = 0.35 + r * 0.2; } break;
     }
     // duvar diplerinde yumuşak gölge
     const oc = (x, y) => { const X = Math.round(x), Y = Math.round(y); if (!m.in(X, Y)) return 0; const o = m.o[Y][X]; return o && OBJ[o.t].b && o.t !== 'fire' && o.t !== 'lamp' ? (OBJ[o.t].s ? 1 : 0.5) : 0; };

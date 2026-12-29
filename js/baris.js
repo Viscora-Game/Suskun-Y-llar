@@ -110,11 +110,6 @@ HEADW.bosyuz = E => { const c = C3('#a39579'), d = C3('#5f5340'); E([1.5, 0, -0.
 {
   const dp0 = drawPerson; drawPerson = (c, X, Y, L, p) => { if (!L || !L.olcek) return dp0(c, X, Y, L, p); const B = Body, bg = B.begin, k = L.olcek; B.begin = function (q) { bg.call(this, q); const w = this.view; this.view = ([f, r, u]) => w([f * k, r * k, u * k]); }; try { dp0(c, X, Y, L, p); } finally { B.begin = bg; } };
   const ds0 = drawSuskun; drawSuskun = (c, X, Y, type, p) => { const g = BOSS_GIY[type]; if (g) return drawPerson(c, X, Y, LOOKS[type], { ...p, act: p.act === 'heal' ? '' : p.act, weapon: g[0], armor: g[1], sleep: 0, ready: 1 }); return ds0(c, X, Y, type, p); };
-  const bt0 = buildTur; buildTur = (type, p, ang) => {
-    bt0(type, p, ang); if (type !== 'bogulan' || p.sleep) return; const B = Body, SK = C3('#b9b2a2'), OT = C3('#4c5a3c'), sn = Math.sin(p.f / 12 * T2), at = p.atk || 0; // uzun kollar, yüze dökülen saç, sarkan yosun
-    for (const s of [-1, 1]) { const o = [0, s * 7, 48], d = [5 + at * 8, s * 11.5, 28 + at * 16], e = [10 + at * 16, s * 9 + sn * s, 11 + at * 22]; B.limb(o, d, 2, 1.5, SK, 1); B.limb(d, e, 1.5, 1.2, SK, 1); for (const q of [-1, 0, 1]) B.limb(e, V3.add(e, [2.4 + at * 2, q * 1.7, -4.4 + at * 4]), 0.65, 0.3, SK, 0.85); for (let i = 0; i < 3; i++) { const m = V3.mix(o, d, 0.25 + i * 0.3); B.limb(m, V3.add(m, [0, 0, -5 - hash(i, s + 2) * 5]), 0.7, 0.3, OT, 0.9); } }
-    for (let i = 0; i < 11; i++) { const g = (i / 10 - 0.5) * 4.4 + Math.PI, x = Math.cos(g) * 4.6, y = Math.sin(g) * 4.6; B.limb([x * 0.4, y * 0.4, 57], [x, y, 51], 1, 0.9, OT, 0.85 + (i & 1) * 0.2); B.limb([x, y, 51], [x * 1.2, y * 1.25, 40 - hash(i, 3) * 7], 0.9, 0.35, OT, 0.8 + (i & 1) * 0.2); }
-  };
   const dc0 = drawCorpse; drawCorpse = (c, X, Y, b, k) => { const g = BOSS_GIY[b.mon]; if (g) return drawPerson(c, X, Y, LOOKS[b.mon], { t: 0, down: 1, ang: hash(b.x, b.y, 4) * T2, k: k * 0.92, armor: g[1] }); return dc0(c, X, Y, b, k); };
 }
 Object.assign(HIZ, { madenci: 2.2, bogulan: 2.4, sofor: 2.8, yuzsuz: 3.4, yarali: 4 });

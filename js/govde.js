@@ -17,7 +17,7 @@ const Body = {
   Z: 2, SS: 2, W: 168, H: 168, OX: 84, OY: 132, z: null, col: null, nx: null,
   begin(ang) {
     const n = this.W * this.H * this.SS * this.SS; if (!this.z) { this.z = new Float32Array(n); this.r = new Float32Array(n * 3); }
-    this.z.fill(-1e9); const c = Math.cos(ang), s = Math.sin(ang);
+    this.z.fill(-1e9); this.yuz = []; const c = Math.cos(ang), s = Math.sin(ang);
     // görünüm: x sağ, y yukarı (ekran), z kameraya
     this.view = ([f, r, u]) => { const x = f * c - r * s, g = f * s + r * c; return [x, u * 0.866 - g * 0.5, g * 0.866 + u * 0.5]; };
   },
@@ -297,8 +297,8 @@ function buildHuman(L, p, ang) {
   const rt = J.arm[0].ha; if (J.wp) { const [P, D, U] = J.wp; drawWeapon(p.weapon, k0 !== 1 ? V3.mul(P, k0) : P, D, U, +glow || 0); }
   if (o.cane) Li(V3.add(rt, [0.2, 0, 1.4]), [rt[0] + 1.4, rt[1] + 0.6, 0.4], 0.6, 0.5, C3('#6b4a2c'));
   // ---- BEDEN: baş (kafatası, çene, burun, kulak)
-  const { hy, hl } = J, HA = arrAx(hy, hl), nk = at([0.4, 0, 2.4]), hc = J.head, hp = v => xf(V3.add(hc, rot(v, hy, hl))), E = (v, r, c, m) => B.ell(hp(v), HA, V3.mul(r, k0 * 0.95), c, m);
-  E([0, 0, 0.5], [3.25, 2.75, 3.2], skin, 1.1); E([0.9, 0, -1.7], [2.2, 2, 2.1], skin, 1.1); E([3.1, 0, -0.5], [0.75, 0.55, 0.9], skin, 1.08); for (const s of [-1, 1]) { E([-0.2, s * 2.7, -0.3], [0.7, 0.4, 0.9], skin, 0.9); if (!(L.goggles && L.mask)) { E([2.72, s * 1.2, 0.35], [0.42, 0.62, 0.55], C3('#1d1815')); E([2.75, s * 1.2, 1.15], [0.45, 0.8, 0.3], hair, 0.85); } }
+  const { hy, hl } = J, HA = arrAx(hy, hl), nk = at([0.4, 0, 2.4]), KF = 1.17, hc = V3.add(J.head, [0, 0, 0.7]), hp = v => xf(V3.add(hc, rot(V3.mul(v, KF), hy, hl))), E = (v, r, c, m) => B.ell(hp(v), HA, V3.mul(r, k0 * 0.95 * KF), c, m);
+  E([0, 0, 0.5], [3.25, 2.75, 3.2], skin, 1.24); E([0.9, 0, -1.7], [2.2, 2, 2.1], skin, 1.22); E([3.1, 0, -0.5], [0.75, 0.55, 0.9], skin, 1.3); if (p.stage !== 'kemik') B.yuz.push({ goz: [-1, 1].filter(s => !(L.eyepatch && s > 0)).map(s => B.view(hp([3.05, s * 1.25, 0.35]))), agiz: B.view(hp([3.15, 0, -2.1])), yon: B.view(HA[0]), kas: C3(L.hair, 0.7), dudak: C3(L.skin, 0.55), sakal: L.beard || L.mask }); for (const s of [-1, 1]) { E([-0.2, s * 2.7, -0.3], [0.7, 0.4, 0.9], skin, 0.9); if (!(L.goggles && L.mask)) { E([2.72, s * 1.2, 0.35], [0.42, 0.62, 0.55], C3('#1d1815')); E([2.75, s * 1.2, 1.15], [0.45, 0.8, 0.3], hair, 0.85); } }
   E([2.75, 0, -2.15], [0.4, 0.85, 0.28], C3(L.skin, 0.62)); const hat = L.hat, hood = L.hood;
   if (!hood) { // saç
     E([-0.6, 0, 1.25], [3.3, 3.05, 3], hair); E([-1.7, 0, 0.3], [2.1, 2.7, 2.2], hair); E([1.7, 0.3, 2.75], [1.7, 2.3, 1.05], hair, 1.08); if (L.long) { E([-1.9, 0, -2.4], [1.8, 3.1, 3.6], hair, 0.95); E([-2, 0, -5.2], [1.5, 2.7, 2.6], hair, 0.88); for (const s of [-1, 1]) E([0.6, s * 2.6, -1.5], [1.1, 0.75, 2.8], hair); } if (L.bun) E([-3.3, 0, 2.3], [1.7, 1.7, 1.7], hair, 1.05);
@@ -321,7 +321,7 @@ const angOf = p => p.ang !== undefined ? p.ang : p.dir < 0 ? Math.PI - 0.55 : 0.
 function bakeBody(key, fn, opt = {}) {
   let s = Body.cache.get(key); if (s) { Body.cache.delete(key); Body.cache.set(key, s); return s; } while (Body.cache.size > 1100) Body.cache.delete(Body.cache.keys().next().value);
   const cv = document.createElement('canvas'); cv.width = Body.W; cv.height = Body.H; const g = cv.getContext('2d'); fn();
-  const im = Body.finish(g, opt.flash ? (r, g2, b) => [r * 0.5 + 120, g2 * 0.4 + 60, b * 0.4 + 50] : opt.tone), d = im.data, w = Body.W; if (opt.after) opt.after(); // yumuşak temas gölgesi
+  const im = Body.finish(g, opt.flash ? (r, g2, b) => [r * 0.5 + 120, g2 * 0.4 + 60, b * 0.4 + 50] : opt.tone), d = im.data, w = Body.W; if (!opt.flash && Body.yuzBas) Body.yuzBas(d); if (opt.after) opt.after(); // yumuşak temas gölgesi
   const Z = Body.Z, rx = (opt.sh || 9) * Z * 1.15, ry = rx * 0.5; for (let y = -Math.ceil(ry); y <= ry; y++) for (let x = -Math.ceil(rx); x <= rx; x++) { const e = x * x / (rx * rx) + y * y / (ry * ry); if (e > 1) continue; const p = ((Body.OY + y) * w + Body.OX + x) * 4; if (p >= 0 && p < d.length && d[p + 3] < 235) { d[p] = d[p + 1] = d[p + 2] = 0; d[p + 3] = Math.max(d[p + 3], e < 0.3 ? 165 : e < 0.62 ? 120 : 62); } }
   g.putImageData(im, 0, 0); s = { cv, w: Body.W, h: Body.H, ox: Body.OX, oy: Body.OY, den: Z }; Body.cache.set(key, s); return s;
 }

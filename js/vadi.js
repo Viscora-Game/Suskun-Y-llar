@@ -31,7 +31,7 @@ Object.assign(FOES, {
   madenci: { n: 'Kör Usta', hp: 92, s: { str: 8, agi: 2, per: 1, cha: 0 }, w: { n: 'Kazma', melee: 1, dmg: [10, 15], ap: 4, noise: 0, kan: 20 }, ap: 8, monster: 1, boss: 1, bolge: 1, ozel: 'gocuk', def: 2, xp: 130, odul: ['kazma', 2] },
   bogulan: { n: 'Dipteki', hp: 84, s: { str: 6, agi: 3, per: 2, cha: 0 }, w: { n: 'Uzun kol', melee: 1, dmg: [9, 14], ap: 4, noise: 0, reach: 2 }, ap: 8, monster: 1, boss: 1, bolge: 1, ozel: 'cek', def: 1, xp: 120, odul: ['zipkin', 2] },
   sofor: { n: 'Son Şoför', hp: 88, s: { str: 6, agi: 4, per: 2, cha: 0 }, w: { n: 'Direksiyon', melee: 1, dmg: [9, 14], ap: 4, noise: 0, sers: 25 }, ap: 8, monster: 1, boss: 1, bolge: 1, ozel: 'korna', def: 1, xp: 130, odul: ['kasket', 2] },
-  yuzsuz: { n: 'Yüzsüz', hp: 80, s: { str: 5, agi: 6, per: 3, cha: 0 }, w: { n: 'İnce eller', melee: 1, dmg: [9, 13], ap: 3, noise: 0, kan: 30 }, ap: 9, monster: 1, boss: 1, bolge: 1, ozel: 'suret', def: 1, xp: 150, odul: ['aymaske', 2] },
+  yuzsuz: { n: 'Yüzsüz', hp: 62, s: { str: 5, agi: 6, per: 3, cha: 0 }, w: { n: 'İnce eller', melee: 1, dmg: [7, 10], ap: 4, noise: 0, kan: 20 }, ap: 8, monster: 1, boss: 1, bolge: 1, ozel: 'suret', def: 1, xp: 150, odul: ['aymaske', 2] },
   suret: { n: 'Boş yüz', hp: 9, s: { str: 3, agi: 6, per: 1, cha: 0 }, w: { n: 'İnce eller', melee: 1, dmg: [4, 7], ap: 4, noise: 0 }, ap: 8, monster: 1, xp: 4 },
   yarali: { n: 'Koca Yaralı', hp: 120, s: { str: 10, agi: 4, per: 3, cha: 0 }, w: { n: 'Pençe', melee: 1, dmg: [13, 19], ap: 5, noise: 0, kan: 40 }, ap: 9, hayvan: 1, boss: 1, bolge: 1, ozel: 'kudur', def: 2, xp: 170, odul: ['pence', 2] },
 });

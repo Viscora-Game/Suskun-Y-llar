@@ -281,3 +281,25 @@ kbd{font:600 13px/1 var(--ui);padding:4px 7px;border:1px solid #56636a;border-ra
 @media(max-width:900px){.rkart{grid-template-columns:1fr}.rust{flex-direction:row}.ryuz,.rust .doll{width:130px;height:130px}.yuvag{grid-template-columns:1fr}}
 @media(max-width:700px){.rehber,.kayit{grid-template-columns:minmax(0,1fr);gap:14px}.rliste,.kliste{flex-direction:row;overflow-x:auto;max-height:none;padding-bottom:6px}.ry{flex-direction:column;width:84px;flex:none;padding:6px 2px;font-size:14px;text-align:center;gap:4px;border-left:0;border-bottom:3px solid transparent}.kliste .cl{flex:none;width:170px}.kagit{padding:18px}.bgiris{flex-direction:column;gap:18px;text-align:center}#bossbar{top:calc(env(safe-area-inset-top) + 64px);width:60vw}}
 @media(prefers-reduced-motion:reduce){.bgiris{animation:none}}
+
+/* ---------- Çelik dolap görünümü ---------- */
+#mBox{background:var(--doku);background-size:192px;image-rendering:pixelated;border:14px solid transparent;border-image:var(--cerceve) 7 fill / 14px / 0 stretch;box-shadow:0 18px 60px #000c;border-radius:0}
+#mBox::before{content:"";position:absolute;inset:0;pointer-events:none}
+#mBox header{background:#0d110e;margin:0 0 4px;padding:10px 8px 10px 20px;border-bottom:2px solid #3b4037}#mBox header h2{letter-spacing:.01em;color:#efe4c6}
+#mClose{min-height:44px;padding:0 14px}#mClose:hover{color:var(--bone)}
+.btn{border:4px solid transparent;border-image:var(--tus) 4 fill;border-radius:0;background:none;padding:0 14px;text-shadow:0 1px 0 #0008}.btn:hover:not(:disabled){border-image-source:var(--tusu);border-color:transparent}.btn.main,.btn.on{background:none;border-image-source:var(--tusa);text-shadow:none}.btn:active:not(:disabled){transform:translateY(1px)}.btn.dim{border-image:none}
+.cell{border:4px solid transparent;border-image:var(--goz) 4 fill;background:none;border-radius:0}.cell:hover{background:none;filter:brightness(1.25)}.cell.on{border-image:none;border:2px solid var(--amber);background:#3a3320}.cell.off{border-image:var(--goz) 4 fill;opacity:.55}.cell.n1{border-image:none;border:2px solid #6f8b50;background:#1f271b}.cell.n2{border-image:none;border:2px solid #4f8fb0;background:#19252b}.cell.n3{border-image:none;border:2px solid #b67cc4;background:#291d2d}.cell.on{outline:2px solid var(--amber);outline-offset:1px}
+.ic{border:4px solid transparent;border-image:var(--tus) 4 fill;background:none;border-radius:0}.ic:hover:not(:disabled){border-image-source:var(--tusu);border-color:transparent}.ic.on{border-image-source:var(--tusa);background:none}
+.pc{border:3px solid #0a0c0a;box-shadow:inset 0 0 0 1px #565a4b;background:#171b18;border-radius:0}.pc.now{border-color:var(--amber)}
+.jtabs{gap:4px;margin:0 0 16px;border-bottom:2px solid #3b4037}.jtabs .jt{display:flex;align-items:center;gap:8px;padding:0 14px;border:0;margin-bottom:-2px;border-bottom:3px solid transparent}.jtabs .jt .icon{width:22px;height:22px;opacity:.75}.jtabs .jt.on{background:#2a2f28;border-color:var(--amber)}.jtabs .jt.on .icon{opacity:1}.jtabs .jt:hover{color:var(--bone)}.jtabs .jt.dot::after{top:6px;right:4px}
+.quest{background:#0d110e99;border-left:4px solid #565a4b;padding:12px 16px;margin-bottom:10px}.quest.main{border-color:var(--amber)}
+.rkart>div:last-child{background:#0d110e99;padding:16px 18px;min-width:0}.rliste,.kliste{background:#0d110e99;padding:6px}
+.ryuz,.rust .doll,.sahne{border:4px solid transparent;border-image:var(--goz) 4}.ryuz{border-width:4px}
+.olcu i,.hp,.trust i,#bossbar i{border:1px solid #0a0c0a;box-shadow:0 0 0 1px #4a4f43}.olcu i{height:10px;margin-top:5px}.olcu u{background-image:linear-gradient(#fff3,#0003)}
+.toast{background:#121612ee;border-left:3px solid #8b8c74;border-radius:0}.toast.good{border-color:var(--moss)}.toast.bad{border-color:var(--rust)}
+.yuvak{background:#0d110e99;border-top:4px solid #565a4b}.yuvak.su{border-color:var(--amber)}
+.kagit{position:relative;background:#d8c9a3 radial-gradient(ellipse at 80% 12%,#c4ae7c88,transparent 34%);clip-path:polygon(0 0,97% 0,100% 5%,100% 100%,4% 100%,0 96%)}
+.slot,.tab.on,.bg{border-radius:0}.opt:hover,.opt:focus-visible{background:linear-gradient(90deg,#4a3c1ecc,transparent)}
+@media(min-width:701px) and (max-width:900px){.rehber{grid-template-columns:180px minmax(0,1fr);gap:14px}.rust{flex-direction:row}}
+@media(max-width:760px){#mBox{border-width:8px;border-image-width:8px}#mBody{padding:10px 12px}.jtabs{flex-wrap:nowrap;overflow-x:auto}.jtabs .jt{flex:none;padding:0 10px;font-size:15px}.jtabs .jt .icon{display:none}#modal{padding:4px}}
+.jtabs{overflow-y:hidden;scrollbar-width:none;flex:none}
