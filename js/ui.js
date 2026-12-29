@@ -17,7 +17,7 @@ const UI = {
   // ---------- HUD ----------
   hud() {
     if (!S) return; $('hud').hidden = false;
-    { const o = OBJECTIVE(), g = $('goal'); if (g.textContent !== o) { g.textContent = o; g.classList.remove('new'); void g.offsetWidth; g.classList.add('new'); } }
+    { const o = S.mod === 'serbest' ? hedef() : OBJECTIVE(), g = $('goal'); if (g.textContent !== o) { g.textContent = o; g.classList.remove('new'); void g.offsetWidth; g.classList.add('new'); } }
     // İhtiyaçlar yalnızca önemli olduğunda görünür
     const N = []; if (S.hunger > 50) N.push(['Aç', S.hunger > 75]); if (S.fatigue > 50) N.push(['Yorgun', S.fatigue > 70]); if (weight() > capacity()) N.push(['Aşırı yük', 1]);
     $('needs').innerHTML = N.map(([n, b]) => `<span class="${b ? 'bad' : ''}">${n}</span>`).join('');
@@ -212,8 +212,8 @@ const UI = {
     }; draw(); this.screen('create', w);
   },
   begin(name, bg, s) { this.leaveScene(); S = newState(name, bg, s); G.enter(); this.dlg('giris'); },
-  gameOver() {
-    const b = el('div', 'tbox', '<h1>Ses kesildi</h1><p class="tag">Son duyduğun şey, kendi sesinin karanlıkta tekrar edilmesiydi.</p>'), sv = loadSave();
+  gameOver(neden) {
+    const b = el('div', 'tbox', '<h1>Ses kesildi</h1><p class="tag">' + (neden === 'Susuzluk' ? 'Ağzın kurudu, sonra sesin. Kimse duymadı.' : neden === 'Açlık' ? 'Son günlerde artık acıkmıyordun.' : 'Son duyduğun şey, kendi sesinin karanlıkta tekrar edilmesiydi.') + '</p>'), sv = loadSave();
     if (sv) b.append(el('button', 'btn main', 'Son kayıttan devam et', () => this.resume(sv))); b.append(el('button', 'btn', 'Ana menü', () => this.title())); this.screen('title over', b);
   },
 };

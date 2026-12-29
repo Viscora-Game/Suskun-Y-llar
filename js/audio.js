@@ -54,6 +54,15 @@ const Snd = {
       case 'loot': this.noise(0.12, 1500, 0.2, 'bandpass'); this.tone(330, 440, 0.12, 0.1); break;
       case 'good': this.tone(392, 392, 0.18, 0.12); setTimeout(() => this.tone(587, 587, 0.3, 0.12), 110); break;
       case 'bad': this.tone(220, 130, 0.4, 0.2, 'triangle'); break;
+      case 'balta': this.noise(0.09, 900, 0.75); this.tone(210, 90, 0.09, 0.4, 'triangle'); this.noise(0.05, 2600, 0.18, 'highpass'); break;
+      case 'devril': this.noise(0.9, 520, 0.9); this.tone(80, 30, 0.5, 0.6); setTimeout(() => this.noise(0.5, 1800, 0.25), 90); break;
+      case 'tas': this.tone(1250, 700, 0.07, 0.2, 'square'); this.noise(0.08, 2400, 0.5, 'bandpass'); break;
+      case 'cekic': this.tone(620, 300, 0.05, 0.3, 'square'); this.noise(0.06, 1500, 0.5); break;
+      case 'hisirti': this.noise(0.22, 3200, 0.14, 'highpass'); break;
+      case 'kapi': this.tone(190, 130, 0.22, 0.12, 'sawtooth'); this.noise(0.1, 500, 0.4); break;
+      case 'kapan': this.tone(1700, 500, 0.08, 0.35, 'square'); this.noise(0.1, 2800, 0.5, 'highpass'); break;
+      case 'su': for (let i = 0; i < 3; i++) setTimeout(() => this.tone(420 + i * 90, 620 + i * 90, 0.09, 0.12), i * 130); break;
+      case 'ye': for (let i = 0; i < 3; i++) setTimeout(() => this.noise(0.05, 1700, 0.22, 'bandpass'), i * 140); break;
       case 'glass': this.noise(0.3, 4200, 0.4, 'highpass'); break;
       case 'fire': this.noise(0.9, 700, 0.6); break;
       case 'dice': for (let i = 0; i < 5; i++) setTimeout(() => this.noise(0.04, 2200, 0.25, 'bandpass'), i * 90); break;

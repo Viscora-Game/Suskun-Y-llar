@@ -62,6 +62,14 @@
 - **Boş kalan yer:** Yoldaş kaybedilince beş adaydan biri bulunur; her kayıp için bir kişi.
 - **Görünüm (`js/gorunum.js`):** seçilir yüzler, tür siluetleri, yön gölgesi, canlı su, panel çerçeveleri. Davranış `js/baris.js`, hikâye `js/vadi.js`.
 
+## Beşinci sürüm: hayatta kalma
+- **Ana odak hayatta kalmak, hikâye isteğe bağlı.** Yeni oyunda iki seçenek var. Hayatta Kal modunda başlangıç yeri, Suskun kalabalığı, ganimet ve baskın sıklığı seçilir. Vadideki hikâye orada da oynanabilir.
+- **Toplama ve inşa (`js/insaat.js`):** Ağaç, kütük, kaya ve çalıdan malzeme. Ateş 4 taş ve 3 kereste ister. 14 yapı, dayanıklılık, onarım, söküm. Kesme sesi Suskunları çeker.
+- **Su ve tarla:** Susuzluk, kirli su ve hastalık, yağmur fıçısı, üç günde olgunlaşan tarla.
+- **Sürü (`js/hayat.js`):** Seçilen aralıkla saat 22.00'de iner. Açık varsa oradan, yoksa en zayıf yapıdan girer; şafakta dağılır.
+- **Dünya (`js/mahalle.js`):** 320x320 kare. Vareth Şehri, Üst Mahalle, Liman, Karaağaç, Bağ Evleri ve diğerleri.
+- **Harita ekranı (`js/harita.js`):** Kuş bakışı, sürüklenir, yakınlaşır, işaret konur.
+
 ## Teknik
 Saf JavaScript ve Canvas; dış bağımlılık yok. Karakterler, binalar, araçlar ve sesler kodla üretilir. Eşya simgelerinin bir bölümü ile ana menü resmi ChatGPT ile üretilip piksele indirgenmiştir (`js/gorsel.js`).
 Oyunu açmak için `index.html` dosyasına çift tıkla.

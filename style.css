@@ -314,3 +314,23 @@ kbd{font:600 13px/1 var(--ui);padding:4px 7px;border:1px solid #56636a;border-ra
 @media(max-width:760px){.detail{gap:8px}.detail .oz{gap:0 12px;font-size:15px;margin-top:2px}.detail .ek{flex-direction:row;flex-wrap:wrap;gap:0 12px;margin-top:0}.detail .it{flex-basis:100%}.detail .acts{width:100%}.detail .acts .btn{flex:1}.sahne{padding:4px 8px}.doll{height:128px}}
 /* Panel açıkken bildirimler paneli örtmez */
 body:has(#modal:not([hidden])) #toasts{pointer-events:none;top:4px;opacity:.95}@media(max-width:760px){body:has(#modal:not([hidden])) #toasts{display:none}}
+
+/* Kamp kurma */
+#kurbar{position:fixed;left:50%;transform:translateX(-50%);bottom:max(86px,calc(env(safe-area-inset-bottom) + 86px));display:flex;gap:10px;align-items:center;background:rgba(12,17,19,.94);border:1px solid var(--amber);border-radius:3px;padding:8px 12px;z-index:4;max-width:calc(100vw - 20px)}
+#kurbar[hidden],.talk #kurbar,.fight #kurbar{display:none}#kurbar .it{min-width:0}#kurbar .gider{margin:2px 0 0}#kurbar small{display:block;color:var(--mute)}
+.kampl{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0;color:var(--mute)}.kampl .iyi{color:#a9c77e}.yres{width:72px;height:72px;image-rendering:pixelated;flex:none}.row.yapi{flex-wrap:nowrap}.row.yapi .it{flex:1;min-width:0}
+@media(max-width:760px){#kurbar{bottom:calc(env(safe-area-inset-bottom) + 84px);width:calc(100vw - 20px)}#kurbar .it{flex:1}}
+
+/* Kuş bakışı harita */
+#mBox.harita{width:min(1500px,100%);height:calc(100dvh - 24px)}#mBox.harita #mBody{flex:1;min-height:0;padding:6px;overflow:hidden;display:flex}#mBox.harita footer,#mBox.harita #mFoot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px}#mBox.harita #mFoot .empty{margin:0 auto 0 0}
+.kus{position:relative;flex:1;overflow:hidden;cursor:grab;touch-action:none;user-select:none}.kus:active{cursor:grabbing}.kus canvas{position:absolute;inset:0;width:100%;height:100%}.kust{position:absolute;inset:0}
+.kus .node{color:#fff6df;padding:0}.kus .node b{font-size:15px;max-width:150px;text-shadow:0 0 3px #000,0 0 3px #000,0 1px 5px #000,0 0 9px #000}.kus .node i{width:13px;height:13px;border:2px solid #1b1306}.kus .node.sade b{display:none}.kus .node.sade:hover b{display:block}.kus .node.kampn i{background:#e8842f;transform:none;border-radius:50% 50% 50% 50%/70% 70% 30% 30%}.kus [hidden]{display:none}
+.kus .me{width:0;height:0;border:0;background:none;z-index:3}.kus .me i{position:absolute;left:-11px;top:-14px;border-left:11px solid transparent;border-right:11px solid transparent;border-bottom:25px solid #fff;filter:drop-shadow(0 0 2px #000) drop-shadow(0 0 3px #b8402f)}
+.kus .isr{position:absolute;width:26px;height:26px;transform:translate(-50%,-90%);background:#d8453a;border:2px solid #fff;border-radius:50% 50% 50% 0;transform:translate(-50%,-100%) rotate(-45deg);box-shadow:0 0 6px #000;z-index:2;padding:0}.kare{min-width:46px;font-size:20px}
+@media(max-width:760px){#mBox.harita{height:calc(100dvh - 8px)}#mBox.harita #mFoot .empty{width:100%;font-size:13px}#mBox.harita #mFoot .btn{flex:1;padding:0 6px}.kus .node b{font-size:13px;max-width:100px}}
+
+/* Hayatta kalma */
+.cbox.mod{min-height:calc(100dvh - 90px);display:flex;flex-direction:column;justify-content:center}
+#goal{white-space:pre-line}.create .modl{grid-template-columns:repeat(2,1fr)!important}.modl .bg{padding:22px;gap:10px;min-height:210px}.modl .bg b{font-size:22px}.modl .bgi{margin-top:auto}.create .yerl{grid-template-columns:repeat(3,1fr)!important}.yerl small{color:var(--amber)}.ayl{margin:14px 0;display:grid;gap:2px}.ilk p{margin:8px 0;line-height:1.45}.olum b{color:var(--amber)}
+@media(max-width:760px){.create .modl,.create .yerl{grid-template-columns:1fr!important}.modl .bg{min-height:0;padding:14px}.yerl .bg{padding:9px 12px;gap:2px}}
+@media(max-width:760px){.harita .acts,.harita footer{display:flex;flex-wrap:nowrap;gap:5px}.harita .acts .btn,.harita footer .btn{flex:1 1 auto;min-width:40px;padding:0 6px;font-size:12px}}

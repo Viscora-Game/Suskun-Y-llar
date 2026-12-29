@@ -54,7 +54,7 @@ Object.assign(G, {
   },
   gezinme(dt, h) {
     for (const a of this.actors) if (a.kind === 'foe' && !a.sleep && cheb(a, h) < 30 && !this.isPassive(a) && this.active(a)) {
-      let sp = 1.1;
+      let sp = a.surude ? HIZ[a.type] * 0.62 || 2 : 1.1;
       if (a.kosar && a.path.length) sp = 5; else a.kosar = 0;
       if (a.av || (a.sus > 0.55 && a.iz)) {
         sp = a.av ? HIZ[a.type] || 3.25 : 1.9; a.tk = (a.tk || 0) - dt; const hed = a.av ? [h.tx, h.ty] : a.iz;

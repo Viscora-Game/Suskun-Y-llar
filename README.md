@@ -2,7 +2,7 @@
 
 Elli yıldır kimse bağırmadı. Suskunlar sesle avlanıyor ve aldıkları insanların son sözlerini onların sesiyle tekrarlıyor.
 
-İzometrik piksel rol yapma oyunu: açık dünya, zar ve yetenekle ilerleyen diyaloglar, güvene bağlı yoldaşlar, sıra tabanlı dövüş ve istemezsen kaçınabileceğin çatışmalar. Saf JavaScript ve Canvas, kurulum gerektirmez.
+İzometrik piksel hayatta kalma ve rol yapma oyunu. **Hayatta Kal** modunda ağaç keser, kamp kurar, tarla eker, evleri yağmalar ve gece inen sürülere dayanırsın. **Hikâye** modunda: açık dünya, zar ve yetenekle ilerleyen diyaloglar, güvene bağlı yoldaşlar, sıra tabanlı dövüş ve istemezsen kaçınabileceğin çatışmalar. Saf JavaScript ve Canvas, kurulum gerektirmez.
 
 ![Ana menü](img/menu.jpg)
 ![Karavan Pazarı](img/pazar.jpg)
@@ -17,6 +17,7 @@ Elli yıldır kimse bağırmadı. Suskunlar sesle avlanıyor ve aldıkları insa
 | E | Etkileşim |
 | C | Gizlen |
 | B | Şişe at |
+| V | Kamp kur: ateş, çadır, sandık, duvar, kapı, kapan, tarla |
 | I, J, K, M | Çanta, günlük, grup, harita |
 | Boşluk, R, F, T, Q | Dövüşte: sırayı bitir, doldur, dipçik, yatıştır, kaç |
 

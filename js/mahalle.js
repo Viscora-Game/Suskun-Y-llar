@@ -18,11 +18,11 @@ Object.assign(ITEMS, {
   kirlisu: { n: 'Dere Suyu', type: 'food', food: 0, su: 35, kirli: 1, w: 0.5, v: 1, d: 'Susuzluğu 35 azaltır. Kaynatmadan içersen hastalanabilirsin.' },
   uzum: { n: 'Üzüm', type: 'food', food: 14, su: 12, w: 0.2, v: 4, d: 'Açlığı 14, susuzluğu 12 azaltır.' },
   corba: { n: 'Sıcak Çorba', type: 'food', food: 45, su: 20, yor: 10, w: 0.6, v: 12, d: 'Açlığı 45, susuzluğu 20, yorgunluğu 10 azaltır.' },
-  tohum: { n: 'Tohum Paketi', type: 'mat', w: 0.05, v: 6, d: 'Ekim tahtasına ekilir. Dört günde ürün verir.' },
+  tohum: { n: 'Tohum Paketi', type: 'mat', w: 0.05, v: 6, d: 'Ekim tahtasına ekilir. Üç günde ürün verir.' },
   civi: { n: 'Çivi', type: 'mat', w: 0.02, v: 1, d: 'Yapı kurmak için.' },
   kitap: { n: 'El Kitabı', type: 'kitap', w: 0.4, v: 14, d: 'İki saatte okunur, bir ustalığını ilerletir.' },
 });
-RECIPES.push({ out: 'su', q: 1, need: { kirlisu: 1 } }, { out: 'civi', q: 8, need: { hurda: 1 } }, { out: 'corba', q: 1, need: { sebze: 1, su: 1 } }, { out: 'levye', q: 1, need: { hurda: 6, odun: 1 } }, { out: 'nacak', q: 1, need: { hurda: 5, odun: 2, bez: 1 } }, { out: 'mizrak', q: 1, need: { odun: 3, hurda: 2, bez: 1 } }, { out: 'sopa', q: 1, need: { odun: 2, civi: 8 } });
+RECIPES.push({ out: 'su', q: 1, need: { kirlisu: 1 } }, { out: 'civi', q: 8, need: { hurda: 1 } }, { out: 'corba', q: 1, need: { sebze: 1, su: 1 } }, { out: 'levye', q: 1, need: { hurda: 6, odun: 1 } });
 KOKLER.push([185, 283, 3], [98, 300, 1], [258, 257, 3], [30, 226, 1]);
 Object.assign(TEMA, { karaagac: 'ev', tesis: 'arac', cadirkent: 'hastane', bag: 'orman', kosk: 'ev', liman: 'sanayi', sehir: 'ev', ust: 'ev' });
 Object.assign(OBJ, { cop: { b: 1 }, bankp: { b: 1 }, posta: { b: 1 }, yakit: { b: 1 }, kasa: { b: 1 }, manken: { b: 1 }, sirao: { b: 1 }, tahta: { b: 1 }, lavabo: { b: 1 }, klozet: { b: 1 }, kuvet: { b: 1 }, tv: { b: 1 }, trafik: { b: 1 }, salincak: { b: 1 }, otomat: { b: 1, s: 1 }, ekin2: {}, asma: { b: 1 }, askida: { b: 1 }, bisiklet: { b: 1 }, lastik: { b: 1 }, dolapk: { b: 1, s: 1 } });
