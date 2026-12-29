@@ -82,13 +82,13 @@ const WORLD = {
 
 const MAPS = {
   dunya() {
-    const W = 320, H = 224, m = new GameMap('dunya', 'Vareth Vadisi', W, H, 'grass'), f = S.flags;
+    const W = 320, H = 320, m = new GameMap('dunya', 'Vareth Vadisi', W, H, 'grass'), f = S.flags;
     // Orman yoğunluğu: yerleşimlerin çevresi açık, aralar sık
     const den = (x, y) => vnoise(x * 0.075 + 3, y * 0.075 + 8) * 0.75 + vnoise(x * 0.21 + 40, y * 0.21) * 0.25;
     m.forest = den;
 
     // ---- Nehir ----
-    const river = [[133, -4], [129, 14], [131, 32], [127, 48], [128, 62], [124, 78], [127, 94], [121, 110], [124, 130], [118, 150], [126, 172], [122, 196], [125, 228]];
+    const river = [[133, -4], [129, 14], [131, 32], [127, 48], [128, 62], [124, 78], [127, 94], [121, 110], [124, 130], [118, 150], [126, 172], [122, 196], [125, 228], [121, 248], [124, 270], [119, 294], [124, 326]];
     m.path(river, 5.2, 'dirt', 1.2).path(river, 3.6, 'water', 0.9);
     m.path([[24, 136], [33, 112], [26, 100], [14, 94], [-4, 96]], 3, 'dirt', 1).path([[24, 136], [33, 112], [26, 100], [14, 94], [-4, 96]], 1.9, 'water', 0.8);
     // ---- Yollar ----
@@ -246,7 +246,7 @@ const MAPS = {
     for (const [x, y, n, L] of [[112, 24, 'Avcı sandığı', [['ok', 6], ['bicak', 1]]], [70, 112, 'Gömülü teneke', [['mermi', 6], ['barut', 1]]], [12, 46, 'Yıkık kümes', [['konserve', 2]]], [104, 112, 'Balıkçı sandığı', [['bandaj', 2], ['sise', 2]]], [176, 84, 'Düşmüş çanta', [['ilkyardim', 1], ['mermi', 5]]], [172, 16, 'Mühimmat kutusu', [['mermi', 10]]]]) m.clear(x, y, 1).box(x, y, 'crate', n, L);
     for (let i = 0; i < 9; i++) { const x = 49 + i * 7, y = Math.round([62, 58, 55, 50, 50, 49, 50, 51, 51][i]); if (!m.o[y][x] && m.g[y][x] === 'grass') m.put(x, y, 'pole'); }
 
-    bolgeler(m, f); vadi(m, f); esyala(m);
+    bolgeler(m, f); vadi(m, f); mahalleler(m, f); esyala(m);
     // ---- BİTKİ ÖRTÜSÜ ----
     for (const n of m.npcs) m.clear(n.x, n.y, 1); for (const n of m.foes) m.clear(n.x, n.y, 1);
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {

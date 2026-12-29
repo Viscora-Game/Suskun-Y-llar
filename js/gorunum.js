@@ -56,23 +56,30 @@ buildTur = (type, p, ang) => {
   } finally { B.begin = bg; }
 };
 
+// Güneş gün boyu döner: sabah gölge sağa, öğlen ayakucuna, akşam sola uzar
+Pix.gx = 0.72; Pix.gy = 0.27;
 // ---------- YÖN GÖLGESİ: bütün gölgeler ayrı bir katmanda toplanır, üst üste binince kararmaz ----------
 Object.assign(Pix, {
   silu(s) {
     if (s.sil) return s.sil; const cv = document.createElement('canvas'), w = cv.width = s.w >> 1, h = cv.height = s.h >> 1, g = cv.getContext('2d', { willReadFrequently: true }), k = document.createElement('canvas'); k.width = s.w; k.height = s.h; const q = k.getContext('2d', { willReadFrequently: true }); q.drawImage(s.cv, 0, 0);
     const a = q.getImageData(0, 0, s.w, s.h).data, im = g.createImageData(w, h), d = im.data; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * 2 * s.w + x * 2) * 4; if (a[i + 3] > 240) d[(y * w + x) * 4 + 3] = 255; } g.putImageData(im, 0, 0); return s.sil = cv;
   },
-  golgeDus(c, s, X, Y, flip) { const u = PS / (s.den || 1), v = this.silu(s); c.save(); c.transform(1, 0, -0.72, -0.27, X, Y); if (flip) c.scale(-1, 1); c.drawImage(v, -s.ox * u, -s.oy * u, s.w * u, s.h * u); c.restore(); },
+  golgeDus(c, s, X, Y, flip) { const u = PS / (s.den || 1), v = this.silu(s); c.save(); c.transform(1, 0, -this.gx, -this.gy, X, Y); if (flip) c.scale(-1, 1); c.drawImage(v, -s.ox * u, -s.oy * u, s.w * u, s.h * u); c.restore(); },
 });
 { const p0 = Pix.put; Pix.put = function (c, s, X, Y, flip, q) { if (this.golge) return this.golgeDus(c, s, X, Y, flip); return p0.call(this, c, s, X, Y, flip, q); }; }
-const GOLGESIZ = { wall: 1, window: 1, door: 1, fire: 1, candle: 1, reed: 1, bones: 1, busb: 1, carb: 1, rubble: 1, ekin: 1, log: 1 };
+const GOLGESIZ = { wall: 1, window: 1, door: 1, fire: 1, candle: 1, reed: 1, bones: 1, busb: 1, carb: 1, rubble: 1, ekin: 1, log: 1 }; for (const k of GOLGESIZ_EK) GOLGESIZ[k] = 1;
 G.golgeler = function (c, L) {
-  const am = this.amb(), guc = clamp((am - 0.28) * 0.75, 0, 0.4); if (guc < 0.04 || AYAR.golge === 0) return; const o = 0.5 * this.dpr, W = Math.ceil(this.W * o), H = Math.ceil(this.H * o); if (!this.gk) { this.gk = document.createElement('canvas'); this.gc = this.gk.getContext('2d'); } if (this.gk.width !== W || this.gk.height !== H) { this.gk.width = W; this.gk.height = H; }
+  const am = this.amb(), gece = am < 0.56, guc = gece ? 0.42 : clamp((am - 0.36) * 0.95, 0, 0.44), gs = clamp((S ? S.hour : 9) - 5.5, 0, 15) / 15; if (AYAR.golge === 0) return; const sx = Math.cos(gs * Math.PI) * 1.15, sy = 0.2 + Math.sin(gs * Math.PI) * 0.14; Pix.gx = sx; Pix.gy = sy; const o = 0.5 * this.dpr, W = Math.ceil(this.W * o), H = Math.ceil(this.H * o); if (!this.gk) { this.gk = document.createElement('canvas'); this.gc = this.gk.getContext('2d'); } if (this.gk.width !== W || this.gk.height !== H) { this.gk.width = W; this.gk.height = H; }
   const g = this.gc, t = c.getTransform(); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); g.setTransform(t.a / 2, 0, 0, t.d / 2, t.e / 2, t.f / 2); g.imageSmoothingEnabled = false; const h = this.lastHero;
   Pix.golge = 1; try {
-    g.fillStyle = '#000'; for (const r of this.map.rooms) if (Math.abs(r.x - h.x) < 45 && Math.abs(r.y - h.y) < 45) { const x = r.x + r.w - 0.5, y0 = r.y - 0.5, y1 = r.y + r.h - 0.5, P = [[x, y0], [x + 1.5, y0 - 0.35], [x + 1.5, y1 - 0.35], [x, y1]].map(q => iso(q[0], q[1])); g.beginPath(); P.forEach((q, i) => i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y)); g.fill(); }
+    if (gece) { // karanlıkta gölgeyi ateş ve lamba düşürür
+      const I = this.map.lights.filter(l => Math.abs(l.x - h.x) < 20 && Math.abs(l.y - h.y) < 20 && l.t !== 'candle' && this.vis[l.y * this.map.w + l.x]); if (!I.length) return;
+      for (const i of L) { const q = i.a || i.o; if (!q || (i.o && (GOLGESIZ[i.o.t] || i.o.t === 'lamp' || i.o.t === 'core')) || (i.a && i.a.down)) continue; let b = null; for (const l of I) { const d = Math.hypot(l.x - q.x, l.y - q.y); if (d > 0.4 && d < 8 && (!b || d < b[0])) b = [d, l]; } if (!b) continue; const X = (q.x - b[1].x) - (q.y - b[1].y), Y = (q.x - b[1].x) + (q.y - b[1].y), n = Math.hypot(X, Y) || 1, u = 0.35 + b[0] * 0.13; Pix.gx = X / n * u; Pix.gy = Y / n * u * 0.5 || 0.05; g.globalAlpha = clamp(1.15 - b[0] / 8, 0, 1); if (i.a) this.drawActor(g, i.a); else drawObj(g, i.o, i.X, i.Y, 1, this.time, false); } g.globalAlpha = 1; return;
+    }
+    // yapı gölgesi: taban ile güneş yönünde kaymış tabanın birleşimi
+    g.fillStyle = '#000'; for (const r of this.map.rooms) if (Math.abs(r.x - h.x) < 45 && Math.abs(r.y - h.y) < 45) { const bo = r.open ? 40 : 84, vx = sx * bo, vy = sy * bo, P = [[r.x - 0.5, r.y - 0.5], [r.x + r.w - 0.5, r.y - 0.5], [r.x + r.w - 0.5, r.y + r.h - 0.5], [r.x - 0.5, r.y + r.h - 0.5]].map(q => iso(q[0], q[1])), D = Q => { g.beginPath(); Q.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.closePath(); g.fill(); }; D(P.map(q => [q.x + vx, q.y + vy])); for (let i = 0; i < 4; i++) { const a = P[i], b = P[(i + 1) % 4]; D([[a.x, a.y], [b.x, b.y], [b.x + vx, b.y + vy], [a.x + vx, a.y + vy]]); } }
     for (const i of L) if (i.a) { if (!i.a.down) this.drawActor(g, i.a); } else if (i.o && !GOLGESIZ[i.o.t]) drawObj(g, i.o, i.X, i.Y, 1, this.time, false);
-  } finally { Pix.golge = 0; }
+  } finally { Pix.golge = 0; if (gece) { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = guc; c.imageSmoothingEnabled = true; c.drawImage(this.gk, 0, 0, W / o * this.dpr, H / o * this.dpr); c.restore(); } } if (guc < 0.03 || gece) return;
   c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = guc; c.imageSmoothingEnabled = true; c.drawImage(this.gk, 0, 0, W / o * this.dpr, H / o * this.dpr); c.restore();
 };
 // Bir canlının önünü kapatan ağaç ve yapılar saydamlaşır

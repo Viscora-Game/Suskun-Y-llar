@@ -173,7 +173,7 @@ const G = {
       if (a.path.length) { const n = a.path.shift(); a.tx = n.x; a.ty = n.y; a.want = dirAng(a.tx - a.x, a.ty - a.y); const v = (a.tx - a.x) - (a.ty - a.y); if (v) a.dir = v > 0 ? 1 : -1; a.walk = 1; return 'step'; }
       a.walk = 0; return 'idle';
     }
-    a.x += dx / d * s; a.y += dy / d * s; a.walk = 1; return 'move';
+    a.x += dx / d * s; a.y += dy / d * s; a.walk = 1; this.adimla(a, s); return 'move';
   },
 
   // Keşif yürüyüşü: konum süreklidir, tx/ty yalnızca üstünde durulan kareyi söyler
@@ -185,8 +185,10 @@ const G = {
     }
     return this.adim(a, git);
   },
+  // Bacak döngüsü alınan yola bağlıdır: ayak yerde kaymaz
+  adimla(a, git) { a.adimi = ((a.adimi === undefined ? hash(a.t0, 3) : a.adimi) + git / (a.run ? 1.85 : a.kind === 'party' && this.sneak ? 1 : 0.9)) % 1; },
   yon(a, dx, dy) { a.want = dirAng(dx, dy); const v = dx - dy; if (Math.abs(v) > 0.01) a.dir = v > 0 ? 1 : -1; },
-  adim(a, git) { a.tx = Math.round(a.x); a.ty = Math.round(a.y); if (git < 1e-5) { a.walk = 0; return 'idle'; } a.walk = 1; a.metre = (a.metre || 0) + git; if (a.metre >= 1) { a.metre -= 1; return 'step'; } return 'move'; },
+  adim(a, git) { a.tx = Math.round(a.x); a.ty = Math.round(a.y); if (git < 1e-5) { a.walk = 0; return 'idle'; } a.walk = 1; this.adimla(a, git); a.metre = (a.metre || 0) + git; if (a.metre >= 1) { a.metre -= 1; return 'step'; } return 'move'; },
   // Tuş ya da çubukla serbest yürüyüş. vx, vy dünya yönü
   serbest(h, vx, vy, dt, speed) {
     const m = this.map, L = this.actors.filter(o => o.kind !== 'party' && this.shown(o) && Math.abs(o.x - h.x) < 3 && Math.abs(o.y - h.y) < 3), bl = (x, y) => m.blocked(x, y), d = Math.hypot(vx, vy), x0 = h.x, y0 = h.y; h.run = speed > 2.6;
@@ -345,7 +347,7 @@ const G = {
     }
     FX.draw(c, false);
     // gökyüzü rengi bütün sahneyi boyar, ışıklar üstüne eklenir
-    const [, sr, sg, sb] = this.sky(), am = this.amb(); c.globalCompositeOperation = 'multiply'; c.fillStyle = `rgb(${sr | 0},${sg | 0},${sb | 0})`; c.fillRect(cx - vx - 20, y0 - 20, vx * 2 + 40, y1 - y0 + 40);
+    const [, sr, sg, sb] = this.sky(), am = this.amb(); c.globalCompositeOperation = 'multiply'; c.fillStyle = `rgb(${sr | 0},${sg | 0},${sb | 0})`; c.fillRect(cx - vx - 20, y0 - 20, vx * 2 + 40, y1 - y0 + 40); c.globalCompositeOperation = 'source-over'; if (this.bulut) this.bulut(c, cx - vx, y0, vx * 2, y1 - y0, am);
     c.globalCompositeOperation = 'lighter'; const glow = (x, y, z, R, col, a) => { const p = iso(x, y), Y = p.y - z, g = c.createRadialGradient(p.x, Y, 2, p.x, Y, R); g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(0.4, `rgba(${col},${a * 0.38})`); g.addColorStop(1, `rgba(${col},0)`); c.fillStyle = g; c.fillRect(p.x - R, Y - R, R * 2, R * 2); };
     const str = 1.25 - am * 0.8;
     for (const l of m.lights) {
@@ -360,8 +362,15 @@ const G = {
   drawActor(c, a) {
     const m = this.map, p = iso(a.x, a.y), k = Math.max(0.34, this.k[Math.round(a.y) * m.w + Math.round(a.x)]) * 1.1;
     if (C && C.active === a) { c.strokeStyle = a.side === 'party' ? '#e9b04c' : '#c8483c'; c.lineWidth = 2; c.beginPath(); c.ellipse(p.x, p.y, 20 + Math.sin(this.time * 5) * 1.5, 10, 0, 0, 7); c.stroke(); }
-    const o = { t: this.time + a.t0, v: hash(a.hx || 0, a.hy || 0, 6) * 6 | 0, walk: a.walk, dir: a.dir, ang: a.ang, run: a.run, sit: a.sit, k, act: a.anim ? a.anim.type : '', q: a.anim ? a.anim.q : 0, atk: a.anim ? Math.sin(a.anim.q * Math.PI) : 0, ready: this.mode === 'combat' && a.unit, armor: a.m.look ? worn(a.m) : '', hurt: a.hurt > 0, down: a.down, sleep: a.sleep || (a.type === 'koro' && !S.flags.finalSavas), sneak: a.kind === 'party' && this.sneak && !C, weapon: a.m.weapon && a.kind !== 'npc' ? silahGor(a.m.weapon) : null };
-    if (a.m.hayvan) drawHayvan(c, p.x, p.y, a.type, o); else if (a.m.monster) drawSuskun(c, p.x, p.y, a.type, o); else drawPerson(c, p.x, p.y, LOOKS[a.m.look], o);
+    const o = { t: this.time + a.t0, adim: a.adimi, v: hash(a.hx || 0, a.hy || 0, 6) * 6 | 0, walk: a.walk, dir: a.dir, ang: a.ang, run: a.run, sit: a.sit, k, act: a.anim ? a.anim.type : '', q: a.anim ? a.anim.q : 0, atk: a.anim ? Math.sin(a.anim.q * Math.PI) : 0, ready: this.mode === 'combat' && a.unit, armor: a.m.look ? worn(a.m) : '', hurt: a.hurt > 0, down: a.down, sleep: a.sleep || (a.type === 'koro' && !S.flags.finalSavas), sneak: a.kind === 'party' && this.sneak && !C, weapon: a.m.weapon && a.kind !== 'npc' ? silahGor(a.m.weapon) : null };
+    if (a.m.hayvan) drawHayvan(c, p.x, p.y, a.type, o); else if (a.m.monster) drawSuskun(c, p.x, p.y, a.type, o); else { drawPerson(c, p.x, p.y, LOOKS[a.m.look], o); if (o.act === 'atk' && !Pix.golge) this.savrul(c, p, a, o.q); }
+  },
+  // Yakın dövüş silahının havada bıraktığı yay
+  savrul(c, p, a, q) {
+    const w = a.m.weapon, it = w && w.id !== 'yumruk' ? ITEMS[w.id] : null; if (!it || !it.melee || w.dur <= 0 || q < 0.3 || q > 0.78) return; const dur = it.reach > 1 && w.id !== 'zincir', agir = it.ap > 3, ang = a.ang || 0, R = dur ? 52 : agir ? 44 : it.ap < 3 ? 29 : 37, u = clamp((q - 0.3) / 0.3, 0, 1), s = clamp((q - 0.42) / 0.36, 0, 1), Q = PS, nok = (t, r, z) => { const e = ang + t; return [Math.round((p.x + Math.cos(e) * r) / Q) * Q, Math.round((p.y - Math.sin(e) * r * -0.5 - z) / Q) * Q]; };
+    c.save(); if (dur) { for (let i = 0; i < 14; i++) { const [x, y] = nok(0, 16 + (R - 6) * u * i / 13, 28); c.globalAlpha = (1 - s) * i / 13 * 0.8; c.fillStyle = i > 9 ? '#ffffff' : '#cfdcdf'; c.fillRect(x, y, Q * 2, Q); } }
+    else for (let i = 0; i < 46; i++) { const k = i / 45; if (k > u || k < s) continue; const t = 1.25 - k * 2.5, al = (k - s) / Math.max(0.05, u - s), kal = agir ? 5 : 3; for (let j = 0; j < kal; j++) { const [x, y] = nok(t, R - j * 2.6, 40 - k * 24); c.globalAlpha = al * (j ? 0.42 - j * 0.07 : 0.9); c.fillStyle = j ? '#b9cbd0' : '#ffffff'; c.fillRect(x, y, Q * 2, Q); } }
+    c.restore();
   },
   overlay(c, h) {
     const dia = (x, y, col, s = 1) => { const p = iso(x, y); poly(c, col, [p.x, p.y - 16 * s, p.x + 32 * s, p.y, p.x, p.y + 16 * s, p.x - 32 * s, p.y]); };

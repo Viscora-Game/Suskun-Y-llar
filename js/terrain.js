@@ -78,7 +78,7 @@ const Ground = {
   step(ms) {
     const j = this.job; if (!j) return true; const S = this.S, d = j.im.data, out = [0, 0, 0], t0 = performance.now();
     while (j.y < S) { for (let x = 0, i = j.y * S * 4; x < S; x++, i += 4) { this.pixel(this.map, j.cx * S + x, j.cy * S + j.y, out); d[i] = out[0]; d[i + 1] = out[1]; d[i + 2] = out[2]; d[i + 3] = 255; } j.y++; if (!(j.y & 7) && performance.now() - t0 > ms) return false; }
-    const cv = document.createElement('canvas'); cv.width = cv.height = S; cv.getContext('2d').putImageData(j.im, 0, 0); if (this.chunks.size > 110) this.chunks.delete(this.chunks.keys().next().value); this.chunks.set(j.cx + '_' + j.cy, cv); this.job = null; return true;
+    const cv = document.createElement('canvas'); cv.width = cv.height = S; { const g = cv.getContext('2d'); g.putImageData(j.im, 0, 0); if (this.sus) this.sus(g, j.cx * S, j.cy * S); } if (this.chunks.size > 110) this.chunks.delete(this.chunks.keys().next().value); this.chunks.set(j.cx + '_' + j.cy, cv); this.job = null; return true;
   },
   empty(cx, cy) { const S = this.S, X = [cx * S, (cx + 1) * S], Y = [cy * S, (cy + 1) * S], T = []; for (const x of X) for (const y of Y) T.push([(x / 24 + y / 12) / 2, (y / 12 - x / 24) / 2]); const m = this.map; return T.every(t => t[0] < -1) || T.every(t => t[1] < -1) || T.every(t => t[0] > m.w + 1) || T.every(t => t[1] > m.h + 1); },
   draw(c, x0, y0, x1, y1, ms = 6) {
