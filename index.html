@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0f12">
+<title>Suskun Yıllar</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game" aria-label="Oyun alanı"></canvas>
+<div id="vig"></div>
+
+<div id="hud" hidden>
+  <div id="top">
+    <span id="goal"></span>
+    <div id="needs"></div>
+    <button id="btnMenu" class="ic" data-i="menu" aria-label="Menü"></button>
+  </div>
+  <div id="bottom">
+    <div id="party"></div>
+    <div id="combat" hidden><div id="who"></div><div id="acts"></div></div>
+    <div id="tools">
+      <button id="btnAt" class="ic" data-i="at" aria-label="Şişe at (B)" hidden></button>
+      <button id="btnSneak" class="ic" data-i="gizlen" aria-label="Gizlen (C)" aria-pressed="false"></button>
+      <button id="btnBag" class="ic" data-i="canta" aria-label="Çanta (I)"></button>
+      <button id="btnBook" class="ic" data-i="defter" aria-label="Günlük (J)"></button>
+      <button id="btnGo" class="ic" data-i="harita" aria-label="Harita (M)"></button>
+    </div>
+  </div>
+</div>
+<button id="btnUse" hidden><kbd>E</kbd><span id="useAd"></span></button>
+<div id="cubuk"><i></i></div>
+<div id="cside"><div id="order"></div><div id="noise" hidden>Gürültü<i><b id="noiseBar"></b></i></div></div>
+<div id="info" hidden></div>
+<div id="log" role="status"></div>
+<div id="banner" role="status"></div>
+<div id="veil"></div>
+
+<div id="dlg" role="dialog" aria-labelledby="dlgName" hidden>
+  <canvas id="dlgFace" width="192" height="192"></canvas>
+  <div id="dlgMain"><b id="dlgName"></b><p id="dlgText"></p><div id="dice" hidden></div><div id="dlgOpts"></div></div>
+</div>
+
+<div id="modal" role="dialog" aria-labelledby="mTitle" hidden>
+  <div id="mBox"><header><h2 id="mTitle"></h2><button id="mClose" class="btn">Kapat</button></header><div id="mBody"></div><footer id="mFoot"></footer></div>
+</div>
+<div id="toasts" role="status"></div>
+<div id="screen" hidden></div>
+
+<script src="js/audio.js"></script>
+<script src="js/gorsel.js"></script>
+<script src="js/data.js"></script>
+<script src="js/esya.js"></script>
+<script src="js/story.js"></script>
+<script src="js/hikaye2.js"></script>
+<script src="js/maps.js"></script>
+<script src="js/bolgeler.js"></script>
+<script src="js/art.js"></script>
+<script src="js/chars.js"></script>
+<script src="js/pixel.js"></script>
+<script src="js/terrain.js"></script>
+<script src="js/voksel.js"></script>
+<script src="js/creatures.js"></script>
+<script src="js/govde.js"></script>
+<script src="js/portre.js"></script>
+<script src="js/simge.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/game.js"></script>
+<script src="js/sistem.js"></script>
+<script src="js/combat.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/ekran.js"></script>
+</body>
+</html>

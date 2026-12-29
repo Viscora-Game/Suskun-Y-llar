@@ -1,0 +1,6 @@
+// Test sayfası yardımcıları: hataları toplar, botları yükler
+window.errs = []; addEventListener('error', e => errs.push(e.message + ' ' + e.filename + ':' + e.lineno)); addEventListener('unhandledrejection', e => errs.push(String(e.reason && e.reason.stack || e.reason)));
+window.yukle = async () => { for (const f of ['denge', 'gezi']) await new Promise(r => { const s = document.createElement('script'); s.src = 'test/' + f + '.js'; s.onload = r; document.head.append(s); }); window.lg = []; const ol = UI.log.bind(UI); UI.log = t => { lg.push(t); ol(t); }; const os = startCombat; startCombat = function (f, o) { lg.push('SAVAŞ ' + f.map(a => a.type + a.m.hp) + ' parti ' + S.party.map(m => m.id + m.hp + '/' + m.trust)); return os(f, o); }; };
+window.sonuc = (p, ms = 27000) => { window.res = null; p.then(r => res = r, e => res = ['HATA ' + e.stack]); return bekleSonuc(ms); };
+window.bekleSonuc = (ms = 27000) => new Promise(r => { const t = Date.now(), i = setInterval(() => { if (res || Date.now() - t > ms) { clearInterval(i); r(JSON.stringify([res, errs, S && S.pos, S && S.flags], null, 1)); } }, 200); });
+window.yenile = async () => { for (const s of [...document.scripts].map(s => s.src).concat('style.css', 'test/yukle.js', 'test/gezi.js', 'test/denge.js')) if (s) await fetch(s, { cache: 'reload' }); location.reload(); };

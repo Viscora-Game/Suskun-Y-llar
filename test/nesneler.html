@@ -1,0 +1,17 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Nesne ölçeği</title><style>body{background:#4a5344;margin:0}canvas{image-rendering:pixelated}</style><canvas id="c" width="1500" height="1000"></canvas>
+<script src="../js/gorsel.js"></script><script src="../js/data.js"></script><script src="../js/story.js"></script><script src="../js/maps.js"></script><script src="../js/art.js"></script><script src="../js/chars.js"></script><script src="../js/pixel.js"></script><script src="../js/terrain.js"></script><script src="../js/voksel.js"></script><script src="../js/creatures.js"></script><script src="../js/govde.js"></script><script src="../js/portre.js"></script>
+<script>
+const G={zoom:1.5,dpr:1};const c=document.getElementById('c').getContext('2d'),q=new URLSearchParams(location.search).get('s')||'1';c.fillStyle='#5a5f45';c.fillRect(0,0,1500,1000);c.scale(1,1);
+const m=new GameMap('t','t',40,40,'grass');m.forest=()=>0;S=newState('t','muhafiz',{str:5,agi:3,per:4,cha:2});
+const P=[];const kisi=(x,y)=>P.push([x,y]);
+if(q==='1'){m.put(3,3,'car',{v:0}).put(8,3,'car',{v:1}).put(13,3,'car',{v:2}).put(3,7,'car',{v:4,r:1}).put(6,7,'kamyonet',{v:1}).put(11,7,'jip').put(3,12,'kamyon',{v:0}).put(10,11,'traktor').put(14,8,'karavan',{v:1}).put(10,14,'bus').put(3,16,'konteyner',{v:1}).put(18,2,'kamyonet',{v:2,r:1});kisi(6,5);kisi(11,5);kisi(9,16);kisi(5,14);kisi(16,11);kisi(13,13)}
+if(q==='2'){for(let x=2;x<9;x++)m.put(x,2,'fence');for(let y=3;y<7;y++)m.put(2,y,'fence');for(let x=11;x<18;x++)m.put(x,2,'tel');for(let y=3;y<7;y++)m.put(11,y,'tel');for(let x=2;x<8;x++)m.put(x,9,'duvarcik');for(let x=10;x<15;x++)m.put(x,8,'bariyer');m.put(4,5,'tomruk').put(4,12,'odun').put(7,12,'log').put(8,5,'sergi',{v:0}).put(14,5,'sergi',{v:1}).put(10,11,'barrel').put(12,11,'sandbag').put(13,11,'sandbag').put(15,11,'tent').put(3,15,'table',{note:'x'}).put(5,15,'table').put(7,15,'bench').put(9,15,'saksi').put(10,15,'saksi').put(12,15,'can').put(14,15,'jenerator').put(16,15,'heykel').put(18,14,'kazan').put(18,8,'kok').put(18,11,'kokolu').put(5,18,'crate').put(7,18,'stump');kisi(6,6);kisi(13,6);kisi(6,13);kisi(17,12);kisi(10,17);kisi(10,6)}
+if(q==='3'){m.room(3,3,7,6,'wood','#7a6549',[[6,8]],[[4,8],[8,8],[9,5]],'ahsap','#5a4636');m.room(13,3,8,7,'tile','#7f8f88',[[16,9]],[[14,9],[18,9]],'siva','#5a6663');m.room(3,13,8,7,'wood','#8a5a4a',[[6,19]],[[4,19],[9,19]],'tugla','#6b4336');m.put(13,14,'silo').put(17,14,'portal').put(12,11,'tree').put(1,10,'tree').put(20,12,'pole').put(11,8,'door');kisi(6,10);kisi(16,11);kisi(6,21);kisi(15,18)}
+if(q==='4'){m.rect(2,2,2,20,'ray').rect(6,2,2,20,'ray');m.put(2,2,'lokomotif',{r:1}).put(2,11,'vagon',{r:1,v:1}).put(6,4,'vagon',{r:1,v:0}).put(10,4,'vagon');m.room(10,8,9,6,'concrete','#6b7682',[[14,13]],[[11,13],[17,13]],'beton','#4c535a');kisi(5,8);kisi(13,7);kisi(9,14)}
+m.join();const O=[750,q==='3'?170:150];c.translate(...O);
+Ground.reset(m);for(let i=0;i<60;i++)Ground.draw(c,-760,-160,760,860,1e9);
+const L=[];for(let y=0;y<40;y++)for(let x=0;x<40;x++){const o=m.o[y][x];if(o)L.push([x+y,()=>{const p=iso(x,y);drawObj(c,o,p.x,p.y,1,1)}])}
+for(const r of m.rooms)for(let y=r.y;y<r.y+r.h;y++)for(let x=r.x;x<r.x+r.w;x++)L.push([x+y+.5,()=>{const p=iso(x,y);drawRoofTile(c,p.x,p.y,r,1,x,y)}]);
+P.forEach(([x,y],i)=>L.push([x+y+.15,()=>{const p=iso(x,y);drawPerson(c,p.x,p.y,LOOKS[['oyuncu','toren','mira','kesh'][i%4]],{t:0,ang:[.8,2,.3,1.2][i%4],k:1})}]));
+L.sort((a,b)=>a[0]-b[0]).forEach(l=>l[1]());
+</script>

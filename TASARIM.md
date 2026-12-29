@@ -1,0 +1,72 @@
+# Suskun Yıllar (geçici ad): tasarım özeti
+
+## Verilen kararlar
+| # | Konu | Karar |
+|---|---|---|
+| 1 | Çöküş | Bilinmeyen gizem, hikâye boyunca parça parça açılır |
+| 2 | Tehdit | Özgün bir tür |
+| 3 | Zaman | Çöküşten yaklaşık 50 yıl sonra |
+| 4 | Mekân | Kurgusal dünya |
+| 5 | Ton | Kimseye güvenilmez ama güvenenler sadıktır |
+| 6 | Kahraman | Oyuncunun yarattığı karakter |
+| 7 | Yoldaşlar | Güven düşükse savaşta terk eder veya taraf değiştirir, yüksekse senin için savaşır |
+| 8 | Seçimler | Büyük etki, farklı sonlar |
+| 9 | Diyalog | Yetenek yeterse kesin başarı, yetmezse zar |
+| 10-12 | Dövüş | Aynı haritada, kare ızgara, aksiyon puanı |
+| 13 | Ölüm | Yoldaşlar kalıcı ölür, oyuncu kayıttan döner |
+| 14 | Hayatta kalma | Sade: açlık, yorgunluk, yara |
+| 15-16 | Eşya | Ağırlık limiti, gerçekçi ve kıt loot, yıpranma |
+| 17 | Üretim | Kamp ve basit üretim |
+| 18 | Harita | Tek parça açık dünya (320x224 kare, 24 bölge), yürüyerek gezilir. Gidilen yere haritadan hızlı yolculuk yapılır |
+| 19 | Platform | PC ve mobil |
+| 20 | Hedef | Oynanabilir demo, beğenilirse devam |
+
+## Demo için benim doldurduğum boşluklar (değiştirilebilir)
+- **Sessizlik:** 50 yıl önce bir gece herkes aynı sesi duydu. Sabaha insanların çoğu yoktu.
+- **Suskunlar:** Kör, sesle avlanan varlıklar. Aldıkları insanların son sözlerini onların sesiyle tekrar ederler. Yani dünyada bir sese bile güvenilmez.
+- **Gürültü:** Ateşli silah güçlüdür ama gürültü göstergesi dolarsa yeni Suskunlar gelir.
+- **Yoldaşlar:** Toren (eski yağmacı), Mira (şifacı), Kesh (hırsız).
+- **Amaç:** Son Ocak yerleşiminin suyu için Pompa İstasyonu'ndaki çekirdeği bulmak.
+
+## Güven kuralları (0-100)
+- **75 ve üstü:** +1 AP, yakınındaysa oyuncuya gelen ölümcül darbeyi üstlenir.
+- **40-74:** Emirleri dinler.
+- **40 altı:** Dövüşte kendi kafasına göre davranır.
+- **35 altı:** Dövüş kötü gidiyorsa kaçıp grubu terk edebilir.
+- **20 altı:** İnsan düşmanlara karşı dövüşte taraf değiştirebilir.
+
+## İkinci sürüm: dünya ve hikâye
+- **On yer:** Son Ocak, Aşağı Dere, Orsa Kasabası, Son Otobüs, Edo'nun çiftliği, Korucu kulübesi, Voss'un Köprüsü, Sazlık Geçit, Yayın Kulesi, Pompa İstasyonu. Listesi `js/maps.js` içinde `WORLD`.
+- **Nehri geçmenin iki yolu:** Voss'un köprüsü (öde, ikna et, dövüş, Lena'yı sor) ya da güneydeki sazlık.
+- **Yoldaşlarla yolda tanışılır:** Toren (Son Ocak'ın hemen doğusu, devrilmiş araba), Mira (Son Otobüs), Kesh (batı yolu, iki yağmacının elinde). Üçü de alınmayabilir.
+- **Kişisel görevler:** Toren ve Rüya (On dört mezar), Mira ve Jon (Mira, koş), Kesh ve Sula (Kışlık).
+- **Kamp geceleri:** ateş başında dinlenince güvene ve olaylara göre sahneler açılır (`NIGHTS`).
+- **Sessizlik'in sırrı:** Yayın Kulesi'nde. Ninni Tasarısı, taşıyıcı frekans, yayını kimsenin başlatmamış olması.
+- **Beş son:** Su, Ninni, Uyanış (kendin ya da yoldaşın), Yayın (kule onarılırsa).
+
+## Üçüncü sürüm: koca vadi
+- **24 bölge.** İlk on yere eklenenler: Sis Gölü, Karavan Pazarı, Karadamar Madeni, Kereste Kampı, Cam Bahçe, Nehir Rıhtımı, Sanayi Bölgesi, Araç Mezarlığı, Yedinci Gar, Taş Köy, Vareth Hastanesi, Sınır Kışlası, Dinleyenler Tapınağı, Gözlemevi. Yerleşimi `js/bolgeler.js`.
+- **Yedi topluluk ve itibar:** Son Ocak, Karavan Pazarı, Cam Bahçe, Raylılar, Dinleyenler, Kışla, Kızıl Bez. Dostluk indirim getirir, kapı açar, sonu değiştirir. Hepsi dost, tarafsız ya da düşman olabilir.
+- **İkinci perde:** Birinci perdenin sonundan sonra "sayan ses" başlar. Üç plaka (Raylılar, Dinleyenler, Kışla) Gözlemevi'ni açar. Her plakanın dövüşsüz bir yolu vardır. Dört büyük son: Kır, Buradayız, Buradayım, Sayan.
+- **Yeni yoldaşlar:** Bren (dökmeci), Yasna (avcı), Dorn (kaçak asker). Yanında en çok üç yoldaş gezer, kalanlar kampta bekler.
+- **Gelişme döngüsü (isteğe bağlı):** Uğultu Kökleri dalga dalga savaşılır ya da Uyku Otu ile sessizce sökülür. Parçalar dört nadirlikte düşer, özellik taşır, demirhanede +6'ya kadar dövülür. Sekiz ustalık yaptıkça artar. Hikâye bunları şart koşmaz.
+- **Dört kuşanma yeri:** silah, gövde, baş, yüz. Hepsi karakterin üstünde ve portresinde görünür.
+- **Dövüşten kaçınma:** şüphe, arama, kovalama basamakları; çalıda gizlenme; şişe ve saat; konuşma, rüşvet, tehdit; dövüş içinde kaçış.
+- **Boş el yok:** Her silahla dipçik ya da kabza, silahsız yumruk vurulur (F).
+- **Kamp:** Demirhane, bahçe, revir, telsiz, duvar kurulur ve büyütülür. İş panoları dört yerleşimde durur.
+- **Zorluk kademesi:** Bölgeler 0-3 arası kademelidir. Yüksek kademe canavarlar zırh deler.
+
+## Teknik
+Saf JavaScript ve Canvas; dış bağımlılık yok. Karakterler, binalar, araçlar ve sesler kodla üretilir. Eşya simgelerinin bir bölümü ile ana menü resmi ChatGPT ile üretilip piksele indirgenmiştir (`js/gorsel.js`).
+Oyunu açmak için `index.html` dosyasına çift tıkla.
+`js/data.js` eşya ve karakterler, `js/story.js` hikâye, `js/maps.js` bölgeler, `js/art.js` temel çizimler, `js/terrain.js` zemin ve eşya dokuları, `js/creatures.js` Suskunlar, `js/fx.js` kan, duman, yağmur ve ışık,
+`js/chars.js` karakterler, silah tutuşları (GRIP tablosu) ve simgeler, `js/pixel.js` pixel kareleri,
+`js/govde.js` iskelet, giysi, canavar ve hayvanlar, `js/portre.js` portreler, `js/voksel.js` araç, çatı ve yapılar, `js/simge.js` simgeler,
+`js/esya.js` ekipman, nadirlik, ustalık, `js/hikaye2.js` ikinci perde, `js/sistem.js` ticaret, iş, kök, kamp, demirhane, `js/ekran.js` ekranlar ve ayarlar,
+`js/game.js` keşif, `js/combat.js` dövüş, `js/ui.js` arayüz.
+
+Kontroller: `node test/kontrol.js` (diyalog ve haritalar), `test/duruslar.html` (bütün duruşlar), `test/denge.js` (dövüş dengesi).
+
+Testler: `node test/kontrol.js` bağlantıları ve ulaşılabilirliği denetler. Tarayıcıda `test/yukle.js` yüklenip `await yukle()` denince `gezi(ROTA.kopru, ISTEK)` hikâyeyi yürüyerek oynar, `sonlar()` sonları, `denge(grup, yoldaşlar, sayı)` dövüş zorluğunu ölçer.
+
+`perde2([/Aynaya yaklaş/, /Buradayız/, /seslen/])` ikinci perdeyi oynar. `test/dayan.js` içindeki `dayan(tur, perde)` haritadaki her kişi ve nesneyi rastgele cevaplarla dener.
