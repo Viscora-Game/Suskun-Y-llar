@@ -106,7 +106,7 @@ body::before{top:0}body.talk::before{height:6vh}
 #mBox header{display:flex;align-items:center;justify-content:space-between;padding:12px 12px 12px 20px;border-bottom:1px solid var(--line)}
 h2{font:600 24px/1.2 var(--read)}h3{font-size:17px;font-weight:600;margin:16px 0 6px}
 #mBody{overflow-y:auto;padding:14px 20px}
-#mFoot{display:flex;gap:8px;justify-content:flex-end;padding:0 20px 16px}#mFoot:empty{display:none}
+#mFoot{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;padding:0 20px 16px}#mFoot:empty{display:none}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid #2a3336}
 .it{flex:1 1 210px}.it b,.it small{display:block}
 .wt,.empty,.role{color:var(--mute)}.wt.bad{color:#ef8375}.hint{color:var(--amber);margin:8px 0}
@@ -339,3 +339,37 @@ body:has(#modal:not([hidden])) #toasts{pointer-events:none;top:4px;opacity:.95}@
 #vurus[hidden],.talk #vurus,.fight #vurus{display:none}.nfs{width:100%;height:7px;background:rgba(6,9,12,.85);border:1px solid var(--line)}.nfs i{display:block;height:100%;background:#a9c4c9}.nfs.az i{background:#d8604f}
 .vb{pointer-events:auto;display:grid;place-items:center;align-content:center;gap:2px;min-width:52px;height:52px;padding:0 8px;background:rgba(12,17,19,.9);border:1px solid var(--line);border-radius:3px;font-size:14px}.vb[hidden]{display:none}.vb kbd{font-size:10px;opacity:.7}.vb.vur{min-width:86px;height:66px;font-size:18px;border-color:var(--amber);color:var(--amber)}.vb.itb{height:66px;min-width:62px}.vb.on{background:var(--amber);color:#14110a}.vb:active{filter:brightness(1.4)}.dokun .vb kbd,.savas #btnUse{display:none}.sol #vurus{right:auto;left:max(12px,env(safe-area-inset-left));justify-content:flex-start}
 @media(max-width:760px){#vurus{width:176px;bottom:calc(env(safe-area-inset-bottom) + 148px)}.canli #btnUse{bottom:calc(env(safe-area-inset-bottom) + 362px)}}
+
+/* ---------- ARAÇ, SIĞINAK, UYKU ---------- */
+.aracres{display:block;width:100%;max-width:300px;margin:0 auto 6px;image-rendering:pixelated}.aracb .olcu{display:grid;grid-template-columns:1fr auto;gap:0 10px}.olcu>span+b{color:var(--bone)}.olcu>i{grid-column:1/-1}.olcu.az u{background:var(--rust)}.olcu.az b,.bad{color:#e0705c}.aracb p{margin:8px 0}
+.aracn{position:absolute;transform:translate(-50%,-50%);pointer-events:none}.aracn canvas{width:22px;height:22px;filter:drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000)}
+#gosterge{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 142px);display:grid;grid-template-columns:auto 90px;gap:2px 10px;align-items:center;padding:8px 12px;background:rgba(12,17,19,.88);border:1px solid var(--line);z-index:3;pointer-events:none}#gosterge[hidden],.talk #gosterge{display:none}
+#gosterge>b{font-size:26px;line-height:1;text-align:right;min-width:42px}#gosterge>span{font-size:13px;color:var(--mute)}#gosterge i{display:block;height:8px;background:#0a0f11;border:1px solid #4a4f43;order:2}#gosterge u{display:block;height:100%;background:var(--ice)}#gosterge i.az u{background:var(--rust)}#gosterge small{color:var(--mute);font-size:13px;text-align:right;order:1}#gosterge>i:nth-of-type(1),#gosterge>small:nth-of-type(1){order:1}#gosterge>small:nth-of-type(1){order:0}
+.uykr>b{font-size:19px}.uykr p{margin:10px 0;line-height:1.45}.uykk{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.uykk span{padding:10px;background:#0a0f11;border:1px solid var(--line);color:var(--mute);font-size:14px}.uykk i{display:block;font-style:normal;font-size:30px;line-height:1.1;color:var(--amber)}.uykk .bad i{color:#e0705c}.uykk .iyi i{color:#9dbb7c}
+.evdur{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 12px;margin-bottom:12px;background:#0a0f11;border:1px solid var(--line)}.evdur .btn{flex:none}
+
+/* ---------- DOKUNMATİK DÜZEN ---------- */
+.vb canvas{display:none}
+.dokun:not(.fight) #tools,.dokun:not(.fight) #party,.dokun:not(.fight) #btnMenu,.dokun:not(.fight) #btnSneak{position:fixed;z-index:3}
+.dokun:not(.fight) #btnMenu{top:calc(env(safe-area-inset-top) + 8px);right:calc(env(safe-area-inset-right) + 8px)}
+.dokun:not(.fight) #tools{top:calc(env(safe-area-inset-top) + 8px);right:calc(env(safe-area-inset-right) + 56px);gap:4px;margin:0}
+.dokun:not(.fight) #tools .ic:not(#btnSneak),.dokun:not(.fight) #btnMenu{width:44px;height:44px;border:0;border-image:none;background:rgba(12,17,19,.62);border-radius:10px}.dokun:not(.fight) #tools .ic.on{background:var(--amber)}
+.dokun:not(.fight) #party{top:calc(env(safe-area-inset-top) + 8px);left:calc(env(safe-area-inset-left) + 8px);flex-direction:column;gap:5px}
+.dokun:not(.fight) .pc{width:46px}.dokun:not(.fight) .pc canvas{width:42px;height:42px}
+.dokun:not(.fight) #goal{position:fixed;top:calc(env(safe-area-inset-top) + 58px);left:calc(env(safe-area-inset-left) + 64px);right:calc(env(safe-area-inset-right) + 12px);font-size:14px;line-height:1.3;padding:0;pointer-events:none;opacity:.92}
+.dokun:not(.fight) #needs{position:fixed;top:calc(env(safe-area-inset-top) + 112px);left:calc(env(safe-area-inset-left) + 64px);padding:0;font-size:14px;flex-wrap:wrap}
+.dokun #cubuk{left:calc(env(safe-area-inset-left) + 20px);bottom:calc(env(safe-area-inset-bottom) + 24px);width:124px;height:124px;background:radial-gradient(circle,rgba(12,17,19,.2) 38%,rgba(12,17,19,.55) 40%);border:2px solid rgba(227,219,200,.24)}
+.dokun #cubuk i{width:52px;height:52px;background:rgba(227,219,200,.5);box-shadow:0 2px 0 #0008}
+.dokun:not(.fight) #btnSneak{left:calc(env(safe-area-inset-left) + 20px);bottom:calc(env(safe-area-inset-bottom) + 160px);width:52px;height:52px;border-radius:50%;border:2px solid rgba(227,219,200,.24);border-image:none;background:rgba(12,17,19,.62)}.dokun:not(.fight) #btnSneak.on{background:var(--amber);border-color:var(--amber)}
+.dokun.surus #btnSneak,.surus #vurus,.surus #btnAt{display:none}
+.dokun #btnUse{left:auto;right:calc(env(safe-area-inset-right) + 16px);bottom:calc(env(safe-area-inset-bottom) + 34px);transform:none;min-height:58px;max-width:min(196px,46vw);padding:6px 20px;border:2px solid var(--amber);border-radius:29px;font-size:16px;line-height:1.2;justify-content:center;text-align:center}
+.dokun.canli #btnUse{bottom:calc(env(safe-area-inset-bottom) + 248px);min-height:46px;max-width:min(240px,60vw);border-radius:23px}
+.dokun #vurus{right:calc(env(safe-area-inset-right) + 14px);bottom:calc(env(safe-area-inset-bottom) + 22px);width:84px;height:84px;display:block}.dokun #vurus[hidden],.dokun.talk #vurus,.dokun.fight #vurus,.dokun.surus #vurus{display:none}.dokun .nfs{display:none}
+.dokun .vb{position:absolute;left:16px;top:16px;width:52px;height:52px;min-width:0;padding:0;gap:0;border-radius:50%;border:2px solid rgba(227,219,200,.24);background:rgba(12,17,19,.78);font-size:11px;line-height:1.1;transform:translate(var(--x,0),var(--y,0))}
+.dokun .vb[hidden]{display:none}.dokun .vb canvas{display:block;width:24px;height:24px;image-rendering:pixelated}
+.dokun .vb.vur{left:0;top:0;width:84px;height:84px;min-width:0;font-size:14px;border:6px solid transparent;background:radial-gradient(circle,#1a2022 0 99%) padding-box,conic-gradient(var(--amber) var(--nf,100%),#0a0d0e 0) border-box}.dokun .vb.vur canvas{width:36px;height:36px}
+.dokun .vb.itb{--x:-80px;--y:0px}.dokun .vb.sar{--x:-57px;--y:-57px}.dokun .vb.dol{--x:0px;--y:-80px}.dokun .vb.konus{--x:-127px;--y:-54px}.dokun .vb.dip{--x:-54px;--y:-127px}.dokun .vb.on{background:var(--amber)}
+.dokun #kurbar{bottom:calc(env(safe-area-inset-bottom) + 164px)}.dokun #gosterge{left:auto;right:calc(env(safe-area-inset-right) + 16px);transform:none;bottom:calc(env(safe-area-inset-bottom) + 104px)}
+.dokun.sol #cubuk{left:auto;right:calc(env(safe-area-inset-right) + 20px)}.dokun.sol:not(.fight) #btnSneak{left:auto;right:calc(env(safe-area-inset-right) + 20px)}
+.dokun.sol #btnUse,.dokun.sol #gosterge{right:auto;left:calc(env(safe-area-inset-left) + 16px)}.dokun.sol #vurus{right:auto;left:calc(env(safe-area-inset-left) + 14px)}.dokun.sol .vb.itb{--x:80px}.dokun.sol .vb.sar{--x:57px}.dokun.sol .vb.konus{--x:127px}.dokun.sol .vb.dip{--x:54px}
+@media(orientation:landscape){.dokun:not(.fight) #party{flex-direction:row}.dokun:not(.fight) #goal{top:calc(env(safe-area-inset-top) + 74px);left:calc(env(safe-area-inset-left) + 10px);right:52vw}.dokun:not(.fight) #needs{top:calc(env(safe-area-inset-top) + 58px);left:auto;right:calc(env(safe-area-inset-right) + 12px)}.dokun:not(.fight) #btnSneak{bottom:calc(env(safe-area-inset-bottom) + 24px);left:calc(env(safe-area-inset-left) + 158px)}.dokun.sol:not(.fight) #btnSneak{left:auto;right:calc(env(safe-area-inset-right) + 158px)}}

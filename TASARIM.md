@@ -82,6 +82,14 @@
 - **Gömme (iki modda da):** Üstü aranmış cesedin yanında durulur. Kürekle 3,6 saniye, elle 9 saniye. 2 metre içindekiler tek mezara girer. Yerleşimlerde ölüyü yerleşimliler kaldırır.
 - **Canavar biçimleri (`js/bicim.js`):** On farklı Suskun, dört ayak koşan Koşucu, çenesi yarık Çığırtkan, soluk Tüküren, bozulmuş insan bosslar, paltolu Karst. `test/canavarlar.js` hepsini tek sayfaya dizer.
 
+## Sekizinci sürüm: araçlar, sığınak, uyku
+- **Araçlar (`js/arac.js`):** Otomobil, kamyonet, jip, traktör, motosiklet, bisiklet. Haritadaki duran araçların bir bölümü çalışır, gerisi sökülür. Durum, benzin, akü, bagaj saklanır. On iki bölgede çalışan bir araç hazır bekler. Yol hızlı, ot yavaş; motor sesi 11-14 metreden duyulur, bisiklet neredeyse sessiz. Hızlı çarpma Suskunları savurur ama aracı yıpratır. Haritadan yolculuk araçla üç kat kısa sürer ve benzin yer.
+- **Araç çizimi:** Voksel model 32 açıda pişirilir, dikey şeritlerle derinliğe göre sıralanır.
+- **Sığınak (`js/siginak.js`):** Kapı ve pencereye barikat (en çok üç tahta, kapıya dolap). Yerleşimlerde kurulmaz. Gece Suskunlar evi yoklar: açık yerden girer, yoksa cam kırar ya da barikatı döver; ses çıkmazsa 35-65 saniyede vazgeçer. Tek tahta iki Suskun'a yaklaşık yarım dakika dayanır.
+- **Uyku:** Basılma ve uyanamama ihtimali uyumadan önce gösterilir. Yerleşim 0, kapalı ev en düşük, sonra çevrili kamp, araç, çadır, açık arazi. Koku, yakındaki yaratıklar ve gece artırır; nöbet tutan yoldaş azaltır. Ölüm yalnız Hayatta Kal modunda. Yorgunluk 100 olunca karakter olduğu yere yığılır.
+- **Dokunmatik düzen (`js/dokunma.js`):** Solda çubuk ve gizlenme, sağda büyük vuruş düğmesi ve çevresinde yay biçimli küçük düğmeler. Vuruş düğmesinin halkası nefesi gösterir. Çanta, inşaat, günlük ve harita üst şeritte.
+- **Test:** `test/ac.js` ve `test/surus.js`: on iki aracı yol bulmayla sürer. Dar ormanda geniş araçlar bazen yol bulamaz.
+
 ## Teknik
 Saf JavaScript ve Canvas; dış bağımlılık yok. Karakterler, binalar, araçlar ve sesler kodla üretilir. Eşya simgelerinin bir bölümü ile ana menü resmi ChatGPT ile üretilip piksele indirgenmiştir (`js/gorsel.js`).
 Oyunu açmak için `index.html` dosyasına çift tıkla.

@@ -62,23 +62,26 @@ Object.assign(G, {
     const id = 'suru' + S.day + '_' + s.bek.length, t = Math.min(3, Math.floor(s.no / 2)); let n = 0; for (let r = 0; r < 4 && n < g.n; r++) for (let a = -r; a <= r && n < g.n; a++) for (let b = -r; b <= r && n < g.n; b++) if (Math.max(Math.abs(a), Math.abs(b)) === r && !m.blocked(x + a, y + b) && f.d(x + a, y + b) < 1e8) { const ty = T[rnd(0, T.length - 1)], d = FOES[ty]; this.actors.push(this.actor('foe', id + n, x + a, y + b, this.foeStats(d, { t }), { type: ty, foe: d, g: id, t, hx: x + a, hy: y + b, surude: 1 })); n++; } Snd.play('uyan');
   },
   // Hedefe olan uzaklık alanı. Yapılar geçilebilir ama pahalıdır: açık varsa oradan girerler
-  suruAlan() {
-    const s = this.suru, m = this.map, R = 32, W = R * 2 + 1, x0 = s.x - R, y0 = s.y - R, D = new Float64Array(W * W).fill(1e9), Q = [[R * W + R]]; D[R * W + R] = 0; const eng = (x, y) => { if (!m.blocked(x, y)) return 1; const o = m.in(x, y) && m.o[y][x]; return o && o.yapi ? 9 : 0; };
+  suruAlan(s = this.suru) {
+    const m = this.map, R = 32, W = R * 2 + 1, x0 = s.x - R, y0 = s.y - R, D = new Float64Array(W * W).fill(1e9), Q = [[R * W + R]]; D[R * W + R] = 0; const eng = (x, y) => { if (!m.blocked(x, y)) return 1; const o = m.in(x, y) && m.o[y][x]; return !o ? 0 : o.yapi ? 9 : o.t === 'window' && s.cam ? 7 : 0; };
     for (let c = 0; c < Q.length; c++) for (const i of Q[c] || []) { if (D[i] !== c) continue; const X = i % W, Y = i / W | 0; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const U = X + a, V_ = Y + b; if (U < 0 || V_ < 0 || U >= W || V_ >= W) continue; const e = eng(x0 + U, y0 + V_); if (!e) continue; const j = V_ * W + U; if (c + e < D[j]) { D[j] = c + e; (Q[c + e] = Q[c + e] || []).push(j); } } }
     return s.alan = { d: (x, y) => { const X = x - x0, Y = y - y0; return X < 0 || Y < 0 || X >= W || Y >= W ? 1e9 : D[Y * W + X]; } };
   },
   suruAdim(dt) {
-    const s = this.suru, m = this.map, h = this.hero(); s.t += dt; for (const g of s.bek.filter(g => g.t <= s.t)) { s.bek.splice(s.bek.indexOf(g), 1); this.suruDogur(g); } s.at -= dt; if (s.at <= 0 || !s.alan) { s.at = 2.5; if (!S.ev || Math.hypot(S.ev[0] - h.x, S.ev[1] - h.y) < 16) { s.x = h.tx; s.y = h.ty; } else [s.x, s.y] = S.ev; this.suruAlan(); }
+    const s = this.suru, m = this.map, h = this.hero(); s.t += dt; for (const g of s.bek.filter(g => g.t <= s.t)) { s.bek.splice(s.bek.indexOf(g), 1); this.suruDogur(g); } s.at -= dt; if (s.at <= 0 || !s.alan) { s.at = 2.5; if (!S.ev || Math.hypot(S.ev[0] - h.x, S.ev[1] - h.y) < 16) { s.x = h.tx; s.y = h.ty; } else [s.x, s.y] = S.ev; s.cam = !!this.odaIci(); this.suruAlan(); }
     const L = this.actors.filter(a => a.surude); if (!L.length && !s.bek.length) return this.suruBitir(1); if (S.hour >= 5 && S.hour < 21) return this.suruBitir(0);
-    for (const a of L) {
-      if (this.isPassive(a)) { FX.dust(a.x, a.y, 8, '#5a4a4a'); this.actors = this.actors.filter(q => q !== a); continue; }
+    for (const a of L) { if (this.isPassive(a)) { FX.dust(a.x, a.y, 8, '#5a4a4a'); this.actors = this.actors.filter(q => q !== a); continue; } this.suruBir(a, s, dt); }
+  },
+  // Tek yaratığın bir adımı: açık yol yoksa önündeki yapıya ya da cama vurur
+  suruBir(a, s, dt) {
+    const m = this.map, h = this.hero(); do {
       if (a.hz > 0 || a.sers > 0 || (a.av && uzak(a, h) < 1.6 && arasiAcik(a, h))) continue;
       if (a.yorgun > 0) { if (!a.path.length) a.yorgun -= dt * 0.5; continue; } a.hx = a.tx; a.hy = a.ty; a.wander = 9; if (a.av && Math.hypot(a.x - h.x, a.y - h.y) < 12 && a.path.length) continue; if (a.path.length) continue;
       a.vk = (a.vk || 0) - dt; let b = null; const d0 = s.alan.d(a.tx, a.ty); for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) { const x = a.tx + i, y = a.ty + j, d = s.alan.d(x, y); if (d >= d0 || (i && j && (m.blocked(a.tx + i, a.ty) || m.blocked(a.tx, a.ty + j) || m.blocked(x, y)))) continue; if (!m.blocked(x, y) && this.actors.some(q => q !== a && q.surude && q.tx === x && q.ty === y)) continue; if (!b || d < b[0]) b = [d, x, y]; }
-      if (b && !m.blocked(b[1], b[2])) { a.path = [{ x: b[1], y: b[2] }]; continue; } let e = b && m.o[b[2]][b[1]] && m.o[b[2]][b[1]].yapi; if (!e && d0 < 4) e = S.yapi.find(q => Math.hypot(q.x - a.x, q.y - a.y) < 1.8 && !['ates', 'kapan', 'tarla'].includes(q.k));
-      if (!e || e.k === 'ates' || a.vk > 0) continue; a.vk = 1.15; this.face(a, e.x, e.y); this.animate(a, 'atk', 0.6); e.hp -= a.type === 'dev' ? 22 : 7 + (a.t || 0) * 2; FX.dust(e.x, e.y, 4, '#b08a5c'); Snd.play(e.k === 'tasduvar' ? 'tas' : 'balta'); this.sars_ = { x: e.x, y: e.y, t: 0.2 };
-      if (e.k === 'kazik' && this.yarala(a, 5)) continue; if (e.hp <= 0) { if (e.k === 'sandik') { e.hp = 10; continue; } Snd.play('kir'); UI.toast(`${YAPI[e.k].n} yıkıldı`, 'bad'); this.yapiYok(e); this.suruAlan(); }
-    }
+      if (b && !m.blocked(b[1], b[2])) { a.path = [{ x: b[1], y: b[2] }]; continue; } let e = b && m.o[b[2]][b[1]] && (m.o[b[2]][b[1]].yapi || camE(m.o[b[2]][b[1]])); if (!e && d0 < 4 && !s.cam) e = S.yapi.find(q => Math.hypot(q.x - a.x, q.y - a.y) < 1.8 && !['ates', 'kapan', 'tarla'].includes(q.k));
+      if (!e || e.k === 'ates' || a.vk > 0) continue; a.vk = 1.15; this.face(a, e.x, e.y); this.animate(a, 'atk', 0.6); e.hp -= (a.type === 'dev' ? 22 : 7 + (a.t || 0) * 2) * (e.k === 'barikat' ? 0.2 : 1); FX.dust(e.x, e.y, 4, '#b08a5c'); Snd.play(e.k === 'tasduvar' ? 'tas' : 'balta'); this.sars_ = { x: e.x, y: e.y, t: 0.2 };
+      if (e.k === 'kazik' && this.yarala(a, 5)) continue; if (e.hp <= 0) { if (e.k === 'sandik') { e.hp = 10; continue; } Snd.play('kir'); UI.toast(e.k === 'cam' ? 'Bir cam kırıldı' : `${YAPI[e.k].n} yıkıldı`, 'bad'); this.yapiYok(e); this.suruAlan(s); }
+    } while (0);
   },
   suruBitir(hepsi) {
     const s = this.suru; this.suru = null; for (const a of this.actors.filter(a => a.surude)) FX.dust(a.x, a.y, 8, '#5a4a4a'); this.actors = this.actors.filter(a => !a.surude); gainXp(30 + s.no * 15 + (hepsi ? 20 : 0)); S.surSag = (S.surSag || 0) + 1; UI.banner(hepsi ? 'Sürü kırıldı' : 'Şafak söktü'); UI.toast(hepsi ? 'Hiçbiri kalmadı. Gece senin.' : 'Güneş doğdu, sürü dağıldı.', 'good');

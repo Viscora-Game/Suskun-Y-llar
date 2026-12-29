@@ -7,6 +7,9 @@ Elli yıldır kimse bağırmadı. Suskunlar sesle avlanıyor ve aldıkları insa
 ![Ana menü](img/menu.jpg)
 ![Karavan Pazarı](img/pazar.jpg)
 ![Dövüş](img/dovus.jpg)
+![Barikatlı ev](img/barikat.jpg)
+
+<img src="img/telefon.jpg" width="260" alt="Telefonda dövüş düğmeleri"> <img src="img/arac.jpg" width="260" alt="Telefonda motosiklet sürüşü">
 
 ## Oynamak
 `index.html` dosyasını tarayıcıda aç. Bilgisayarda fare ve klavye, telefonda dokunma ve yürüme çubuğu ile oynanır.
@@ -22,7 +25,7 @@ Elli yıldır kimse bağırmadı. Suskunlar sesle avlanıyor ve aldıkları insa
 | Boşluk, F, R, G, H, T | Hayatta Kal dövüşü: vur, it, doldur, dipçik, yara sar, yatıştır |
 | Boşluk, R, F, T, Q | Sıra tabanlı dövüş: sırayı bitir, doldur, dipçik, yatıştır, kaç |
 
-Hayatta Kal modunda cesetleri göm: kokuları yaratıkları çeker.
+Hayatta Kal modunda cesetleri göm: kokuları yaratıkları çeker. Geceyi kapısı ve pencereleri kapatılmış bir evde geçir, açıkta uyuyan ölebilir. Yolda çalışan araç bulursan binebilirsin.
 
 Tasarım kararları `TASARIM.md` içinde. Kontrol: `node test/kontrol.js`
 
