@@ -373,3 +373,6 @@ body:has(#modal:not([hidden])) #toasts{pointer-events:none;top:4px;opacity:.95}@
 .dokun.sol #cubuk{left:auto;right:calc(env(safe-area-inset-right) + 20px)}.dokun.sol:not(.fight) #btnSneak{left:auto;right:calc(env(safe-area-inset-right) + 20px)}
 .dokun.sol #btnUse,.dokun.sol #gosterge{right:auto;left:calc(env(safe-area-inset-left) + 16px)}.dokun.sol #vurus{right:auto;left:calc(env(safe-area-inset-left) + 14px)}.dokun.sol .vb.itb{--x:80px}.dokun.sol .vb.sar{--x:57px}.dokun.sol .vb.konus{--x:127px}.dokun.sol .vb.dip{--x:54px}
 @media(orientation:landscape){.dokun:not(.fight) #party{flex-direction:row}.dokun:not(.fight) #goal{top:calc(env(safe-area-inset-top) + 74px);left:calc(env(safe-area-inset-left) + 10px);right:52vw}.dokun:not(.fight) #needs{top:calc(env(safe-area-inset-top) + 58px);left:auto;right:calc(env(safe-area-inset-right) + 12px)}.dokun:not(.fight) #btnSneak{bottom:calc(env(safe-area-inset-bottom) + 24px);left:calc(env(safe-area-inset-left) + 158px)}.dokun.sol:not(.fight) #btnSneak{left:auto;right:calc(env(safe-area-inset-right) + 158px)}}
+
+/* Orta ve düşük grafikte tuval süzgeci kapanır, parlaklık js/hiz.js içinden verilir */
+.hafif #game{filter:none}
