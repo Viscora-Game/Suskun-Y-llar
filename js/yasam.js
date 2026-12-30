@@ -60,7 +60,7 @@ Object.assign(G, {
       if (a.path.length) { this.yuru(a, dt, a.kac ? 3.6 : LOOKS[a.m.look].small ? 1.6 : 1.15); continue; } if (a.walk) this.yuru(a, dt, 1); a.kac = 0; if ((a.bekle -= dt) > 0) continue; a.bekle = 3 + Math.random() * 7;
       const es = this.actors.find(q => q.rast && q !== a && !q.path.length && Math.hypot(q.x - a.x, q.y - a.y) < 2.6); // yan yana gelenler laflar
       if (es && Math.random() < 0.5) { this.face(a, es.x, es.y); this.face(es, a.x, a.y); a.bekle = es.bekle = 5 + Math.random() * 3; if (d < 9 && !this.sneak && !this.fx.some(f => f.type === 'say')) { const L = a.npc.say; this.say(a, L[rnd(0, L.length - 1)]); } continue; }
-      const f = yakinFlood(a, a.yer === 'yol' ? 16 : 9); let hed = null; for (let i = 0; i < 14 && !hed; i++) { const q = f.q[rnd(0, f.q.length - 1)], x = q % f.W, y = q / f.W | 0; if ((x === a.tx && y === a.ty) || !this.acikYer(x, y) || this.at(x, y)) continue; if (a.yer === 'yol' ? m.g[y][x] !== 'road' : m.placeAt(x, y) !== a.yer) continue; hed = [x, y]; }
+      const f = yakinFlood(a, a.yer === 'yol' ? 16 : 9); let hed = null; for (let i = 0; i < 14 && !hed; i++) { const q = f.q[rnd(0, f.q.length - 1)], x = q % f.W, y = q / f.W | 0; if ((x === a.tx && y === a.ty) || !this.acikYer(x, y) || this.at(x, y)) continue; if (a.yer === 'yol' ? m.g[y][x] !== 'road' : a.kol ? Math.hypot(x - S.koloni.yer[0], y - S.koloni.yer[1]) > 8 : m.placeAt(x, y) !== a.yer) continue; hed = [x, y]; }
       if (hed) { const p = trace(f, hed[0], hed[1]); if (p) a.path = duzle(a, p, bl); }
     }
   },

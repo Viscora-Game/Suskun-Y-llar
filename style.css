@@ -379,3 +379,7 @@ body:has(#modal:not([hidden])) #toasts{pointer-events:none;top:4px;opacity:.95}@
 /* Dövüş hamleleri */
 #hamle{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:660px}#hamle:empty{display:none}.hm{display:flex;align-items:center;gap:8px;min-height:38px;padding:4px 10px;background:rgba(12,17,19,.82);border:1px solid #48545a;border-radius:4px;color:var(--bone);font-size:15px}.hm i{font-style:normal;font-weight:700;color:#8cc5d2}.hm:hover:not(:disabled){border-color:var(--amber)}.hm.on{background:#5a4418;border-color:var(--amber)}.hm:disabled{opacity:.4}.hma{flex-basis:100%;text-align:right;color:var(--amber);text-shadow:0 1px 3px #000}.yur{color:#8cc5d2}
 .dokun #hamle{max-width:min(560px,92vw)}.dokun .hm{min-height:44px}@media(max-width:760px){#hamle{max-width:94vw;gap:5px}.hm{padding:4px 8px;font-size:14px}}
+.kus .node.olayn i{background:#d9573a;border-radius:50%;transform:none;box-shadow:0 0 0 3px rgba(217,87,58,.35)}
+.mrl{display:block;height:5px;background:#1a2022;border-radius:3px;overflow:hidden;max-width:180px;margin-top:4px}.mrl b{display:block;height:100%;background:var(--yesil)}
+.kolk{align-items:center}.secim.isler{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tahmin{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}.tahmin span{background:#1a2022;border-radius:4px;padding:8px;text-align:center}.tahmin i,.tahmin b{display:block;font-style:normal}.tahmin i{color:var(--mute);font-size:13px}

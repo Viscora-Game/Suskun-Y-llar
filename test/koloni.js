@@ -1,0 +1,13 @@
+// Tarayıcıda: await koloniTest(). Kamp halkı, günlük iş, moral, olaylar ve kayıt dönüşü.
+async function koloniTest() {
+  const O = {}; kur(...WORLD.ciftlik.at, 10); S.day = 4; const h = G.hero(), m = G.map; G.actors = G.actors.filter(a => a.kind !== 'foe');
+  const yer = r0 => { for (let r = r0; r < 16; r++) for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) { const x = h.tx + a, y = h.ty + b; if (Math.max(Math.abs(a), Math.abs(b)) === r && m.in(x, y) && !m.blocked(x, y) && !m.o[y][x] && !G.at(x, y) && !(m.rooms.some(q => x >= q.x && y >= q.y && x < q.x + q.w && y < q.y + q.h))) return [x, y]; } };
+  const koy = k => { const [x, y] = yer(3), e = { k, x, y, hp: yapiHp(k), g: S.day }; if (k === 'sandik') { e.inv = { konserve: 14, odun: 6, tohum: 2 }; e.gear = []; } if (k === 'fici') e.su = 2; S.yapi.push(e); yapiKoy(m, e); m.join(); return e; };
+  const at = koy('ates'); S.ev = [at.x, at.y]; for (const k of ['cadir', 'cadir', 'sandik', 'telsiz', 'tarla']) koy(k); O.yatak = kolYatak(); O.sandik = kolSandik().length;
+  for (let i = 0; i < 4; i++) { const [x, y] = yer(2), a = G.halkKoy(x, y, 'yol', 700 + i, 'yl' + i); G.kolKat(a); } O.halk = S.koloni.L.map(k => k.n + '/' + k.is); O.aktor = G.actors.filter(a => a.kol).length;
+  O.gunler = []; for (let i = 0; i < 6; i++) { S.day++; gun(); O.gunler.push([S.day, S.koloni.L.length, Math.round(S.koloni.L.reduce((a, k) => a + k.moral, 0) / (S.koloni.L.length || 1)), { ...kolSandik()[0].inv }]); }
+  O.uyku = [uykuYeri().bas.toFixed(2), uykuYeri().not]; UI.halk(); O.halkEkran = document.querySelectorAll('.kolk').length; UI.telsiz(); O.telsiz = $('mBody') ? $('mBody').textContent.slice(0, 160) : ''; UI.close();
+  for (const t of ['paket', 'kurtar']) { olayBas(t); const o = S.olay; O[t] = o ? [olayYazi(o), G.actors.filter(a => a.olayY).length] : 'yok'; if (t === 'paket' && o) { UI.world(); O.harita = !!document.querySelector('.olayn'); UI.close(); O.kutu = m.o[o.y][o.x].loot; olayBit(0); O.kutuSil = !m.o[o.y][o.x]; } G.actors = G.actors.filter(a => !a.olayY); if (t === 'kurtar' && o) { const a = G.actors.find(q => q.olay); G.talk(a); O.kart = [...document.querySelectorAll('#mFoot .btn')].map(b => b.textContent); UI.close(); S.olay = null; } }
+  S.kervanG = 0; kervanCagir(); O.kervan = G.actors.some(a => a.kervan); UI.shop('kervan'); O.dukkan = S.shop.kervan && S.shop.kervan.l.length; UI.close(); olayBit(0); heliBas(); akit(15, () => { h.m.hp = h.m.max; }); O.heli = !G.heli;
+  const s = JSON.parse(JSON.stringify(S)); S = s; G.enter('dunya', [h.tx, h.ty]); O.yukle = [S.koloni.L.length, G.actors.filter(a => a.kol).length]; O.ERR = ERR; return O;
+}

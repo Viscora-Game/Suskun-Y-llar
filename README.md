@@ -27,6 +27,10 @@ Elli yıldır kimse bağırmadı. Suskunlar sesle avlanıyor ve aldıkları insa
 
 Hayatta Kal modunda cesetleri göm: kokuları yaratıkları çeker. Geceyi kapısı ve pencereleri kapatılmış bir evde geçir, açıkta uyuyan ölebilir. Yolda çalışan araç bulursan binebilirsin.
 
+Yolda tanıştığın insanları kampına çağır, onlara iş ver. Sekizinci gün kış başlar: palto, ateş ve kereste biriktir.
+
+Telefona ya da bilgisayara kurmak için tarayıcı menüsünden "Uygulamayı yükle" ya da "Ana ekrana ekle" seç.
+
 Tasarım kararları `TASARIM.md` içinde. Kontrol: `node test/kontrol.js`
 
 `test/baris.js` savaşsız yolları dener: tarayıcı konsolunda dosyayı yükleyip `await barisTest()` yaz.

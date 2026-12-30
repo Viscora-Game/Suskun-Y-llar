@@ -90,6 +90,16 @@
 - **Dokunmatik düzen (`js/dokunma.js`):** Solda çubuk ve gizlenme, sağda büyük vuruş düğmesi ve çevresinde yay biçimli küçük düğmeler. Vuruş düğmesinin halkası nefesi gösterir. Çanta, inşaat, günlük ve harita üst şeritte.
 - **Test:** `test/ac.js` ve `test/surus.js`: on iki aracı yol bulmayla sürer. Dar ormanda geniş araçlar bazen yol bulamaz.
 
+## Dokuzuncu sürüm: mevsimler, kamp halkı, ortak düşman
+
+- **Sıra tabanlı dövüş (`js/hamle.js`):** Her turda 10 hamle puanı ve bunlardan ayrı 5-6 metre bedava yürüyüş var. Sekiz özel hamle: Sert vuruş, Biç, Kafasına, Bacağına, Tekme, Koş, Hadi, Pusuda bekle. Art arda isabet hasarı artırır, devirmek 2 puan geri verir, 2 puana kadar sonraki tura kalır. Düşmanlar da 2 puan fazla alır ve %35 daha dayanıklıdır.
+- **İnsanların aklı (`js/akil.js`):** Suskun gelince yerleşimciler silaha sarılır, çocuklar kaçar. Sana düşman insanlar bile önce Suskun'a döner, tehlike bitince o günlük barış olur. Suskunlar yerleşimlerden uzağa taşındı, kapılara bekçi kondu.
+- **Yeni düşmanlar (`js/turler.js`):** Sürünen, Sırık, Şişkin (ölünce patlar), Kabuklu, Yapışık, yaban domuzu, yabani köpek, Kızıl kasap.
+- **Mevsimler (`js/mevsim.js`):** 28 günlük yıl güzle başlar. Hava zamandan hesaplanır, bu yüzden telsizin tahmini doğrudur. Vücut ısısı kıyafete, ateşe, eve, araca ve ıslaklığa bakar. Kışın tarla büyümez.
+- **Kamp halkı ve telsiz (`js/koloni.js`):** En çok 8 kişi. Altı iş: oduncu, çiftçi, avcı, bekçi, tamirci, aşçı. Yemek ve kereste kampın sandığından gider, moral 12'nin altına inen gider. Olaylar: yardım sandığı, yardım çağrısı, helikopter, kervan. Aynı anda tek olay sürer.
+- **Müzik ve kurulum (`js/muzik.js`, `sw.js`):** Müzik anında üretilir ve duruma göre değişir. Oyun uygulama olarak kurulur; önce internete bakar, yoksa son indirilen kopyayı açar.
+- **Sürüş:** Araç yerinde daha hızlı döner, yolun kapalıysa kendisi açık yana kırar, küçük çarpmalar hasar vermez. Ayarlardan kapatılır.
+
 ## Teknik
 Saf JavaScript ve Canvas; dış bağımlılık yok. Karakterler, binalar, araçlar ve sesler kodla üretilir. Eşya simgelerinin bir bölümü ile ana menü resmi ChatGPT ile üretilip piksele indirgenmiştir (`js/gorsel.js`).
 Oyunu açmak için `index.html` dosyasına çift tıkla.

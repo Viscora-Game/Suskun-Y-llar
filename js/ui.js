@@ -213,7 +213,7 @@ const UI = {
   },
   begin(name, bg, s) { this.leaveScene(); S = newState(name, bg, s); G.enter(); this.dlg('giris'); },
   gameOver(neden) {
-    const b = el('div', 'tbox', '<h1>Ses kesildi</h1><p class="tag">' + (neden === 'Susuzluk' ? 'Ağzın kurudu, sonra sesin. Kimse duymadı.' : neden === 'Açlık' ? 'Son günlerde artık acıkmıyordun.' : 'Son duyduğun şey, kendi sesinin karanlıkta tekrar edilmesiydi.') + '</p>'), sv = loadSave();
+    const b = el('div', 'tbox', '<h1>Ses kesildi</h1><p class="tag">' + (neden === 'Susuzluk' ? 'Ağzın kurudu, sonra sesin. Kimse duymadı.' : neden === 'Soğuk' ? 'Üşümeyi bıraktığında anlamalıydın. Kar sesini de örttü.' : neden === 'Açlık' ? 'Son günlerde artık acıkmıyordun.' : 'Son duyduğun şey, kendi sesinin karanlıkta tekrar edilmesiydi.') + '</p>'), sv = loadSave();
     if (sv) b.append(el('button', 'btn main', 'Son kayıttan devam et', () => this.resume(sv))); b.append(el('button', 'btn', 'Ana menü', () => this.title())); this.screen('title over', b);
   },
 };

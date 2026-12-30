@@ -14,7 +14,7 @@ Object.assign(FOES, {
 if (!ITEMS.deriyelek) FOES.kizilkasap.giy = ['ceket', 'bezmaske'];
 LOOKS.kizilkasap = { skin: '#b07c5c', hair: '#1f1814', coat: '#6b2b26', pants: '#2b2624', scarf: '#c23a2c', big: 1, beard: 1, apron: '#8b7a62' };
 Object.assign(HIZ, { surunen: 2.5, sirik: 3, siskin: 1.9, kabuk: 2.1, ikiz: 3.5, domuz: 4.4, kopek: 4.9 });
-Object.assign(VURUS, { surunen: [0.45, 1.2], sirik: [0.75, 1.5], siskin: [0.7, 1.7], kabuk: [0.9, 1.9], ikiz: [0.42, 0.85], domuz: [0.5, 1.6], kopek: [0.3, 1.1] });
+Object.assign(VURUS, { surunen: [0.45, 1.2], sirik: [0.8, 1.95], siskin: [0.7, 1.7], kabuk: [0.9, 1.9], ikiz: [0.42, 0.85], domuz: [0.5, 1.6], kopek: [0.3, 1.1] });
 Object.assign(TUR, { surunen: { z: 1, sx: [1, 1, 1], ton: [1, 0.9, 0.84] }, sirik: { z: 1, sx: [1, 1, 1], ton: [0.86, 0.92, 1.04] }, siskin: { z: 1, sx: [1, 1, 1], ton: [0.98, 0.98, 0.78] }, kabuk: { z: 1, sx: [1, 1, 1], ton: [1, 0.96, 0.9] }, ikiz: { z: 1, sx: [1, 1, 1], ton: [1.04, 0.84, 0.86] } });
 for (const k of ['surunen', 'sirik']) CANAVAR_P[k] = ['suskun', k === 'sirik' ? '#4a6a8a' : '#8a4a3a', 0.2]; CANAVAR_P.siskin = ['cigirtkan', '#b0b04a', 0.3]; CANAVAR_P.kabuk = ['koro', '#7a6a58', 0.25]; CANAVAR_P.ikiz = ['koro', '#a04a5a', 0.25]; CANAVAR_P.domuz = CANAVAR_P.ayi; CANAVAR_P.kopek = CANAVAR_P.kurt; if (typeof HAYVAN !== 'undefined') HAYVAN.push('domuz', 'kopek');
 const YENI_TUR = ['surunen', 'sirik', 'siskin', 'kabuk', 'ikiz'];

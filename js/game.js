@@ -123,7 +123,7 @@ const G = {
   see(instant) {
     const m = this.map; this.vis.fill(0); const day = this.amb();
     for (const a of this.actors) {
-      if (a.kind !== 'party' || (a.id !== 'oyuncu' && this.mode !== 'combat')) continue; const R = a.id === 'oyuncu' ? (day > 0.6 ? 17 : 13 + (a.m.bas && a.m.bas.id === 'raymigfer' ? 4 : 0)) : 8, X = Math.round(a.x), Y = Math.round(a.y);
+      if (a.kind !== 'party' || (a.id !== 'oyuncu' && this.mode !== 'combat')) continue; const R = a.id === 'oyuncu' ? Math.round((day > 0.6 ? 17 : 13 + (a.m.bas && a.m.bas.id === 'raymigfer' ? 4 : 0)) * gorusK()) : 8, X = Math.round(a.x), Y = Math.round(a.y);
       for (let y = Math.max(0, Y - R); y <= Math.min(m.h - 1, Y + R); y++) for (let x = Math.max(0, X - R); x <= Math.min(m.w - 1, X + R); x++) {
         const i = y * m.w + x; if (!this.vis[i] && Math.hypot(x - X, y - Y) <= R && los(m, X, Y, x, y)) { this.vis[i] = 1; if (!this.seen[i]) { this.seen[i] = 1; S.fog[(y >> 2) * (m.w >> 2) + (x >> 2)] = 1; } }
       }
@@ -207,7 +207,7 @@ const G = {
     this.fx = this.fx.filter(f => (f.t += dt) < f.d); this.shake = Math.max(0, this.shake - dt * 14);
     if (!this.map) return;
     this.fade(Math.min(1, dt * 7)); { const h = this.hero(); if (h) FX.ambient(dt, this.map, (x, y) => Math.abs(x - h.x) < 18 && Math.abs(y - h.y) < 18 && this.vis[y * this.map.w + x]); }
-    { const wet = S.day * 24 + S.hour > 34 && hash(Math.floor(S.hour / 3) + S.day * 8, 5) > 0.68 ? 1 : 0; FX.rain += clamp(wet - FX.rain, -dt * 0.15, dt * 0.15); if (wet && FX.rain > 0.8 && Math.random() < dt * 0.03) { FX.bolt = 1; setTimeout(() => Snd.noise(1.8, 160, 0.5), 700); } if (Math.abs((this.rs || 0) - FX.rain) > 0.1) { this.rs = FX.rain; Snd.setRain(FX.rain); } }
+    { const wet = havaYag(); FX.rain += clamp(wet - FX.rain, -dt * 0.15, dt * 0.15); if (wet && FX.rain > 0.8 && Math.random() < dt * 0.03) { FX.bolt = 1; setTimeout(() => Snd.noise(1.8, 160, 0.5), 700); } if (Math.abs((this.rs || 0) - FX.rain) > 0.1) { this.rs = FX.rain; Snd.setRain(FX.rain); } }
     if (this.mode === 'combat') { for (const a of this.actors) this.stepActor(a, dt, 7); return; }
     if (this.mode !== 'explore' || UI.paused()) return;
     { const H = Math.floor(S.hour); pass(dt / 45); if (Math.floor(S.hour) !== H) { UI.hud(); this.see(); if (S.hunger >= 95) for (const m of S.party) m.hp = Math.max(3, m.hp - 2); } }
