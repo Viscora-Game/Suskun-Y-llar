@@ -53,7 +53,7 @@ Object.assign(G, {
   halkAdim(dt) {
     const m = this.map, h = this.hero(), bl = (x, y) => m.blocked(x, y), v = S.day + (geceMi() ? 'g' : 'd'); if (v !== this.halkV) this.halkKur();
     for (const a of this.actors) {
-      if (!a.rast || Math.abs(a.x - h.x) > 28 || Math.abs(a.y - h.y) > 28) continue; const d = Math.hypot(a.x - h.x, a.y - h.y); a.kt = (a.kt || Math.random()) - dt;
+      if (!a.rast || a.cenk > this.time || Math.abs(a.x - h.x) > 28 || Math.abs(a.y - h.y) > 28) continue; const d = Math.hypot(a.x - h.x, a.y - h.y); a.kt = (a.kt || Math.random()) - dt;
       if (a.kt <= 0) { a.kt = 0.7; const t = this.actors.find(q => q.kind === 'foe' && q.av && Math.hypot(q.x - a.x, q.y - a.y) < 8); // tehlikeden kaçar
         if (t && !a.kac) { const f = yakinFlood(a, 12); let b = null; for (const i of f.q) { const x = i % f.W, y = i / f.W | 0, e = Math.hypot(x - t.x, y - t.y); if (!b || e > b[0]) b = [e, x, y]; } if (b) { a.path = duzle(a, trace(f, b[1], b[2]), bl); a.kac = 1; a.hx = b[1]; a.hy = b[2]; if (d < 12) this.say(a, ['Kaç!', 'Geliyorlar!', 'Bu tarafa değil!'][rnd(0, 2)]); } } }
       if (d < 1.5 && !a.kac) { a.path = []; a.bekle = Math.max(a.bekle, 1.2); }

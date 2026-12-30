@@ -30,7 +30,7 @@ Object.assign(G, {
       if (a.sleep && a.sus > 0.55) { a.sleep = 0; Snd.play('uyan'); }
       if (a.sus >= 1 && !a.av) { a.av = 1; a.path = []; Snd.play('fark'); this.text(a, '!', '#ff6a4a'); for (const b of this.actors) if (b !== a && b.kind === 'foe' && b.g === a.g && !b.sleep && cheb(a, b) < 10) { b.sus = Math.max(b.sus || 0, 0.9); b.iz = a.iz; } }
       if (a.av && a.sus < 0.45) { a.av = 0; a.path = []; a.sus = 0.4; if (!this.actors.some(b => b.kind === 'foe' && b.av)) { gainXp(6); usta('gizli', 4); UI.toast('İzini kaybettirdin', 'good'); } }
-      a.alert = a.sus > 0.3; if (a.av) av++;
+      a.alert = a.sus > 0.3; if (a.av && !a.ht) av++;
       const w = a.m.weapon && esya(a.m.weapon), deg = insanMi(a) && w && !w.melee && see ? 5.5 : 1.6; if (a.av && d <= deg && !canliMi(a)) { this.temas(a); return; }
     }
     if ((this.avda || 0) !== av) { this.avda = av; document.body.classList.toggle('kovala', av > 0); }
@@ -57,7 +57,7 @@ Object.assign(G, {
       let sp = a.surude ? HIZ[a.type] * 0.62 || 2 : 1.1;
       if (a.kosar && a.path.length) sp = 5; else a.kosar = 0;
       if (a.av || (a.sus > 0.55 && a.iz)) {
-        sp = a.av ? HIZ[a.type] || 3.25 : 1.9; a.tk = (a.tk || 0) - dt; const hed = a.av ? [h.tx, h.ty] : a.iz;
+        sp = a.av ? HIZ[a.type] || 3.25 : 1.9; a.tk = (a.tk || 0) - dt; const hed = a.av ? (a.ht ? [a.ht.tx, a.ht.ty] : [h.tx, h.ty]) : a.iz;
         if (a.tk <= 0) { a.tk = a.av ? 0.35 : 1.2; const f = yakinFlood(a, 30); let b = null; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const X = hed[0] + i, Y = hed[1] + j; if (!this.map.in(X, Y)) continue; const d = f.dist[Y * f.W + X]; if (d >= 0 && (!b || d < b[0])) b = [d, X, Y]; } if (b) a.path = duzle(a, trace(f, b[1], b[2]), (x, y) => this.map.blocked(x, y)); else if (a.av) a.sus -= 0.1; }
       } else if (a.iz && a.sus < 0.2 && !a.path.length && (a.tx !== a.hx || a.ty !== a.hy)) { a.iz = null; const p = trace(yakinFlood(a, 40), a.hx, a.hy); if (p) a.path = duzle(a, p, (x, y) => this.map.blocked(x, y)); }
       else {

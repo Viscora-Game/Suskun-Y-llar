@@ -1,7 +1,7 @@
 'use strict';
 // Bütün oyun ekranları: ana menü, ayarlar, kayıt yuvaları, çanta, ticaret, demirhane, iş panosu, kamp, harita, sonlar.
 
-const AYAR = Object.assign({ ses: 1, yazi: 1, sol: 0, cubuk: 1, sars: 1 }, (() => { try { return JSON.parse(localStorage.getItem('suskun-ayar')) || {}; } catch (e) { return {}; } })());
+const AYAR = Object.assign({ ses: 1, yazi: 1, sol: 0, cubuk: 1, sars: 1, surus: 1 }, (() => { try { return JSON.parse(localStorage.getItem('suskun-ayar')) || {}; } catch (e) { return {}; } })());
 function ayarla() { try { localStorage.setItem('suskun-ayar', JSON.stringify(AYAR)); } catch (e) { /* özel mod */ } Snd.vol = AYAR.ses; Snd.on = AYAR.ses > 0; if (Snd.master) Snd.master.gain.value = Snd.on ? 0.5 * AYAR.ses : 0; document.documentElement.style.setProperty('--olcek', AYAR.yazi); document.body.classList.toggle('sol', !!AYAR.sol); document.body.classList.toggle('cubuk', !!AYAR.cubuk); }
 const DOKUN = matchMedia('(pointer: coarse)').matches;
 const IPUCU = ['Çalıda çömelirsen görünmezsin. Çalı senin sesini saklamaz.', 'Uğultu Kökünü Uyku Otu ile sessizce sökebilirsin.', 'Boş silahla da vurulur. Dipçik kimsenin aklına gelmez.', 'Bir topluluğun dostu, ötekinin düşmanı olabilir.', 'Şişe kırıldığı yere çağırır. Saat daha uzun süre oyalar.', 'Yük fazlaysa daha çok ses çıkarırsın.', 'Güveni 75 olan bir yoldaş, sana gelen ölümü üstlenir.', '+4 ve sonrasında demir geri tepebilir. Önce tamirde ustalaş.', 'İnsanlarla kavga başlamadan konuşabilirsin.', 'Kökler üç gün sonra başka yerde yeniden biter.', 'Kaçmak ayıp değil. Kaçanlar da deneyim kazanır.', 'Mor adlı parçalar üç özellik taşır. Satmadan önce bak.'];
@@ -138,7 +138,7 @@ Object.assign(UI, {
   },
   ayarlar(geri) {
     const b = [], sec = (n, k, o) => { const d = el('div', 'ayar', `<b>${n}</b>`), g = el('div', 'secim'); for (const [t, v] of o) g.append(el('button', 'btn' + (AYAR[k] === v ? ' on' : ''), t, () => { AYAR[k] = v; ayarla(); this.ayarlar(geri); })); d.append(g); b.push(d); };
-    sec('Ses', 'ses', [['Kapalı', 0], ['Kısık', 0.4], ['Orta', 0.7], ['Tam', 1]]); sec('Yazı boyu', 'yazi', [['Küçük', 0.9], ['Normal', 1], ['Büyük', 1.15], ['Çok büyük', 1.3]]); sec('Tuşlar', 'sol', [['Sağ el', 0], ['Sol el', 1]]); sec('Yürüme çubuğu (dokunmatik)', 'cubuk', [['Açık', 1], ['Kapalı', 0]]); sec('Düşmana dokununca', 'sor', [['Ne yapacağımı sor', 1], ['Hemen saldır', 0]]); sec('Ekran sarsıntısı', 'sars', [['Açık', 1], ['Az', 0.35], ['Kapalı', 0]]);
+    sec('Ses', 'ses', [['Kapalı', 0], ['Kısık', 0.4], ['Orta', 0.7], ['Tam', 1]]); sec('Yazı boyu', 'yazi', [['Küçük', 0.9], ['Normal', 1], ['Büyük', 1.15], ['Çok büyük', 1.3]]); sec('Tuşlar', 'sol', [['Sağ el', 0], ['Sol el', 1]]); sec('Yürüme çubuğu (dokunmatik)', 'cubuk', [['Açık', 1], ['Kapalı', 0]]); sec('Düşmana dokununca', 'sor', [['Ne yapacağımı sor', 1], ['Hemen saldır', 0]]); sec('Sürüş yardımı', 'surus', [['Açık', 1], ['Kapalı', 0]]); sec('Ekran sarsıntısı', 'sars', [['Açık', 1], ['Az', 0.35], ['Kapalı', 0]]);
     this.modal('Ayarlar', b, el('button', 'btn main', 'Tamam', () => geri ? geri() : this.close()), 'orta');
   },
   yardim(geri) {

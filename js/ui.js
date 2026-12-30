@@ -41,14 +41,14 @@ const UI = {
     }
     $('noise').hidden = !G.map.suskun || C.noise < 5; $('noiseBar').style.width = C.noise + '%'; this.hud();
     const B = $('acts'); B.innerHTML = ''; $('combat').classList.toggle('wait', !C.input); if (!u || !C.input) { $('who').innerHTML = ''; return; }
-    const w = wpn(u); $('who').innerHTML = `<span class="ap" aria-label="${sayi(u.ap)} aksiyon puanı">${Array.from({ length: Math.max(maxAP(u), Math.ceil(u.ap)) }, (_, i) => `<i class="${i + 0.95 < u.ap || i + 1 <= u.ap ? 'f' : i + 0.05 < u.ap ? 'y' : ''}"></i>`).join('')}</span><span class="wp">${w.melee ? (w.dip || w.el ? w.n : '') : u.m.weapon.mag + '/' + w.mag}</span>`;
+    const w = wpn(u); $('who').innerHTML = `<span class="ap" aria-label="${sayi(u.ap)} aksiyon puanı">${Array.from({ length: Math.max(maxAP(u), Math.ceil(u.ap)) }, (_, i) => `<i class="${i + 0.95 < u.ap || i + 1 <= u.ap ? 'f' : i + 0.05 < u.ap ? 'y' : ''}"></i>`).join('')}</span><span class="wp">${w.melee ? (w.dip || w.el ? w.n : '') : u.m.weapon.mag + '/' + w.mag}</span><span class="wp yur" title="Bedava yürüyüş">${sayi(u.hr || 0)} m</span>`;
     const add = (ic, tip, ap, n, f, ok = true, on2) => { const b = el('button', 'ic' + (on2 ? ' on' : ''), n ? `<em>${n}</em>` : '', f); b.prepend(iconCanvas(ic)); b.disabled = !ok; b.dataset.tip = tip + (ap ? `, ${ap} AP` : ''); b.setAttribute('aria-label', b.dataset.tip); B.append(b); };
     { const g = u.m.weapon, e = g && g.dur > 0 ? esya(g) : null; if (e && !e.melee && g.mag < e.mag) add('doldur', 'Doldur (R)', e.rl || 2, S.inv[e.ammo] || '0', doReload, u.ap >= (e.rl || 2)); }
     for (const id of ['bandaj', 'ilkyardim']) if (has(id)) add(id, ITEMS[id].n, healCost(u), S.inv[id], () => setMode(id), u.ap >= healCost(u), C.mode === id);
     { const g = u.m.weapon; if (g && g.dur > 0 && !esya(g).melee) add('yumruk2', u.yakin ? 'Yeniden ateş et (F)' : `${dipcik(g.id).n} ile vur (F)`, 0, '', yakinGec, true, u.yakin); }
     for (const id of ['sise', 'saat', 'molotof']) if (has(id)) add(id, ITEMS[id].n, 3, S.inv[id], () => setMode(id), u.ap >= 3, C.mode === id);
     if (C.units.some(iknaOlur)) add('el', 'Yatıştır, konuş (T)', 4, '', () => setMode('sus'), u.ap >= 4, C.mode === 'sus'); if (has('sis')) add('sis', 'Sis Tüpü', 2, S.inv.sis, sisAt, u.ap >= 2); if (has('siringa')) add('siringa', 'Dürtü Şırıngası, +4 AP', 0, S.inv.siringa, siringaVur);
-    add('kac', `Kaç, %${kacSans()} (Q)`, 4, '', kac, u.ap >= 4 && !kacNe()); add('siper', 'Siper al ve sırayı bitir', 0, '', () => endTurn(true)); add('bitir', 'Sırayı bitir (Boşluk)', 0, '', () => endTurn());
+    add('kac', `Kaç, %${kacSans()} (Q)`, 4, '', kac, u.ap >= 4 && !kacNe()); this.hamleler(u); add('siper', 'Siper al ve sırayı bitir', 0, '', () => endTurn(true)); add('bitir', 'Sırayı bitir (Boşluk)', 0, '', () => endTurn());
   },
   // Bilgi etiketi panelde değil, imlecin gösterdiği karede durur
   tick() {

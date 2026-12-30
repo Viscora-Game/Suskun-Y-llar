@@ -38,13 +38,13 @@ Object.assign(G, {
       const g = u.m.weapon, a = v.h, kur = w.ammo === 'mermi'; for (let i = 0; i < (w.seri || 1) && g.mag > 0; i++) {
         g.mag--; if (!this.actors.includes(a)) break; this.fx.push({ type: 'shot', x: u.x, y: u.y, x2: a.x + i * 0.2, y2: a.y, gun: kur, col: kur ? '#ffe1a0' : '#c8b894', t: 0, d: 0.16 }); if (kur) { this.shake = SARS[id] || 7; FX.muzzle(u, a); }
         if (los(this.map, u.tx, u.ty, a.tx, a.ty) && Math.random() * 100 < hitPct(u, a) - (u.walk ? 14 : 0)) { this.isabet(u, a, w, a.av || !ben ? 1 : 1.5, !a.av && ben); n++; } else { FX.impact(a); this.text(a, 'Iska', '#b9bdb6'); }
-      } Snd.play(SES[id] || 'shot'); this.yipranma(u, w); if (kur) this.gurultu(u.x, u.y, 6 + w.noise * 0.4);
+      } Snd.play(SES[id] || 'shot'); this.yipranma(u, w); if (kur && u.kind === 'party') this.gurultu(u.x, u.y, 6 + w.noise * 0.4);
     }
     if (n && ben) usta(aile(u), 1);
   },
   isabet(u, a, w, k, gafil) {
     a.side = 'foe'; const kr = Math.random() * 100 < 5 + u.m.s.per * 2 + uLv(u), [x, y] = hasar(u, a, w), d = Math.max(1, Math.round(rnd(x, y) * (w.melee ? 0.75 : 0.95) * k * (kr ? 1.5 : 1))); this.text(a, (gafil ? 'Gafil ' : kr ? 'Kritik ' : '') + '-' + d, kr || gafil ? '#ffcf5a' : '#f0745f'); Snd.play(w.dip || w.ap > 3 ? 'agir' : 'hit'); FX.blood(a, a.x - u.x, a.y - u.y, kr ? 22 : 12, a.m.monster); FX.freeze = Math.max(FX.freeze || 0, kr ? 0.07 : 0.035); this.shake = Math.max(this.shake, kr ? 6 : 3);
-    if (Math.random() * 100 < (w.kan || 0)) a.m.bleed = 4; const dev = a.type === 'dev' || a.type === 'ayi'; const sert = w.sers && Math.random() * 100 < w.sers; if (sert || kr || gafil || ((!dev || d > 13) && !(a.sd > this.time))) { a.sd = this.time + 1.7; a.hz = 0;  a.sers = Math.max(a.sers || 0, sert ? 1.3 : dev ? 0.2 : 0.3); } this.savur(a, u, (w.it ? 5 : 1.6) * (dev ? 0.3 : 1)); this.incit(a, d); if (a.m.hp > 0) this.uyandir(a);
+    if (Math.random() * 100 < (w.kan || 0)) a.m.bleed = 4; const dev = a.type === 'dev' || a.type === 'ayi'; const sert = w.sers && Math.random() * 100 < w.sers; if (sert || kr || gafil || ((!dev || d > 13) && !(a.sd > this.time))) { a.sd = this.time + 1.7; a.hz = 0;  a.sers = Math.max(a.sers || 0, sert ? 1.3 : dev ? 0.2 : 0.3); } this.savur(a, u, (w.it ? 5 : 1.6) * (dev ? 0.3 : 1)); a.sonVuran = u; this.incit(a, d); if (a.m.hp > 0) { if (u.kind === 'party') this.uyandir(a); else { a.sleep = 0; a.av = 1; a.sus = 1.1; a.ht = a.ht || u; } }
   },
   savur(a, u, v) { const d = uzak(a, u) || 1; a.sx = (a.x - u.x) / d * v; a.sy = (a.y - u.y) / d * v; },
   incit(a, d) { a.m.hp -= d; a.hurt = 1; a.canT = 4; if (a.m.hp <= 0 && this.actors.includes(a)) this.oldur(a); },
@@ -52,7 +52,7 @@ Object.assign(G, {
   uyandir(a) { const h = this.hero(); for (const b of this.actors) if (b === a || (b.kind === 'foe' && b.g === a.g && uzak(a, b) < 9)) { if (b.type === 'geyik') { b.sus = 1; continue; } b.sleep = 0; b.yorgun = 0; b.iz = [h.tx, h.ty]; if (!b.av) { b.av = 1; b.path = []; this.text(b, '!', '#ff6a4a'); } b.sus = 1.25; } },
   it() {
     const h = this.hero(); if (!h || h.vb > 0 || UI.paused() || this.mode !== 'explore') return; if (this.nefes < 8) return this.uyar_('Nefesin yetmiyor'); this.is = null; const L = this.dusmanlar(1.85, h).filter(a => arasiAcik(h, a)).sort((a, b) => uzak(a, h) - uzak(b, h)), t = L[0]; if (t) this.face(h, t.x, t.y); const yon = t ? dirAng(t.x - h.x, t.y - h.y) : 0;
-    h.vb = 0.5; this.nefes -= 11; this.nfb = 0.5; this.animate(h, 'throw', 0.4); Snd.play('swing'); for (const a of L.filter(a => aciFark(dirAng(a.x - h.x, a.y - h.y), yon) < 1.25).slice(0, 3)) { const dev = a.type === 'dev' || a.type === 'ayi'; a.hz = 0; a.sers = dev ? 0.35 : 1.15; this.savur(a, h, (dev ? 1.6 : 7) + h.m.s.str * 0.2); FX.dust(a.x, a.y, 6); Snd.play('hit'); this.uyandir(a); }
+    h.vb = 0.5; this.nefes -= 11; this.nfb = 0.5; this.animate(h, 'it', 0.42); Snd.play('swing'); for (const a of L.filter(a => aciFark(dirAng(a.x - h.x, a.y - h.y), yon) < 1.25).slice(0, 3)) { const dev = a.type === 'dev' || a.type === 'ayi'; a.hz = 0; a.sers = dev ? 0.35 : 1.15; this.savur(a, h, (dev ? 1.6 : 7) + h.m.s.str * 0.2); FX.dust(a.x, a.y, 6); Snd.play('hit'); this.uyandir(a); }
   },
   doldur() {
     const h = this.hero(), g = h.m.weapon, w = g && !g.own && g.dur > 0 ? esya(g) : null; if (!w || w.melee || h.vb > 0 || g.mag >= w.mag) return false; const n = Math.min(w.mag - g.mag, S.inv[w.ammo] || 0); if (!n) { this.uyar_(`${ITEMS[w.ammo].n} kalmadı`); return false; } take(w.ammo, n); g.mag += n; h.vb = 0.35 + (w.rl || 2) * 0.45; this.animate(h, 'reload', h.vb); Snd.play('click'); this.text(h, 'Dolduruluyor', '#cfd6cf'); return true;
@@ -73,15 +73,15 @@ Object.assign(G, {
   },
   dusmanAn(a, dt, hazir) {
     const h = this.hero(), H = VURUS[a.type] || VURUS.suskun, w = wpn(a); a.vb = (a.vb || 0) - dt; a.side = 'foe'; if (a.sers > 0) { a.sers -= dt; a.path = []; a.tk = 0.1; return; } if (a.yorgun > 0 || !a.av) { a.hz = 0; return; }
-    let t = h; for (const p of this.actors) if (p.kind === 'party' && !p.down && uzak(p, a) + 0.3 < uzak(t, a)) t = p; const d = uzak(a, t), R = w.melee ? ((w.reach || 1) > 1 ? 2.2 : 1.45) : 6.5; if (uzak(a, h) < 3.6 && arasiAcik(a, h)) a.sus = Math.max(a.sus, 0.95);
+    let t = a.ht || h; for (const p of this.actors) if (p.kind === 'party' && !p.down && uzak(p, a) + 0.3 < uzak(t, a)) t = p; const d = uzak(a, t), R = w.melee ? ((w.reach || 1) > 1 ? 2.2 : 1.45) : 6.5; if (uzak(a, h) < 3.6 && arasiAcik(a, h)) a.sus = Math.max(a.sus, 0.95);
     if (a.hz > 0) {
       a.path = []; a.tk = 0.12; a.hz -= dt; if (a.hz > 0) return; a.vb = H[1] * (0.85 + Math.random() * 0.4);
       if (a.cig) { a.cig = 0; this.fx.push({ type: 'wave', x: a.x, y: a.y, r: 7, t: 0, d: 0.9 }); Snd.play('scream'); this.shake = 8; if (d < 6) this.nefes = Math.max(0, this.nefes - 30); for (const b of this.dusmanlar(17, a)) if (b.type !== 'geyik' && !b.av) { b.sleep = 0; b.sus = 0.9; b.iz = [h.tx, h.ty]; b.tk = 0; } return; }
-      if (!w.melee) { const [x, y] = a.nis; this.fx.push({ type: 'shot', x: a.x, y: a.y, x2: x, y2: y, col: '#9fae4c', t: 0, d: 0.2 }); Snd.play('bow'); FX.dust(x, y, 8, '#8c9a3e'); for (const p of this.actors) if (p.kind === 'party' && Math.hypot(p.x - x, p.y - y) < 0.8) this.yaraAl(p, this.canliHasar(a, p, w)); return; }
+      if (!w.melee) { const [x, y] = a.nis; this.fx.push({ type: 'shot', x: a.x, y: a.y, x2: x, y2: y, col: '#9fae4c', t: 0, d: 0.2 }); Snd.play('bow'); FX.dust(x, y, 8, '#8c9a3e'); for (const p of this.actors) if ((p.kind === 'party' || p === t) && Math.hypot(p.x - x, p.y - y) < 0.8) this.yaraAl(p, this.canliHasar(a, p, w)); return; }
       if (d <= R + 0.2 && arasiAcik(a, t)) { if (Math.random() * 100 < 92 - (t.m.s.agi || 0) * 2 - giysiTop(t.m, 'kac')) { this.yaraAl(t, this.canliHasar(a, t, w), w.kan); if (w.it) this.savur(t, a, 4); } else this.text(t, 'Sıyrıldın', '#cfe3b4'); } return;
     }
     a.cool = (a.cool || 0) - dt; if (a.foe.scream && a.cool <= 0 && d < 8 && this.shown(a)) { a.cool = 14; a.cig = 1; a.hz = 0.9; this.animate(a, 'atk', 1.1); this.text(a, 'Nefes alıyor', '#e8d3a0'); return; }
-    if (d <= R - 0.05 && (w.melee ? arasiAcik(a, t) : los(this.map, a.tx, a.ty, t.tx, t.ty))) { a.path = []; a.tk = 0.12; this.face(a, t.x, t.y); if (a.vb <= 0 && hazir() < 2) { a.hz = H[0]; a.nis = [t.x, t.y]; this.animate(a, 'atk', H[0] * 1.6); } }
+    if (d <= R - 0.05 && (w.melee ? arasiAcik(a, t) : los(this.map, a.tx, a.ty, t.tx, t.ty))) { a.path = []; a.tk = 0.12; this.face(a, t.x, t.y); if (a.vb <= 0 && (a.ht || hazir() < 2)) { a.hz = H[0]; a.nis = [t.x, t.y]; this.animate(a, 'atk', H[0] * 1.6); } }
     else if (d < 3.6 && duzYol(a.x, a.y, t.x, t.y, (x, y) => this.map.blocked(x, y))) { a.path = [{ x: t.x, y: t.y }]; a.tk = 0.15; } // son metrelerde kareye değil gövdeye yürür
   },
   canliHasar(a, p, w) { const [x, y] = hasar(a, p, w); return Math.max(1, Math.round(rnd(x, y) * 0.8)); },
